@@ -132,37 +132,6 @@ python tools/prepare_drone_model.py <source> --install
 python tools/generate_textures.py
 ```
 
-## Packaging and releases
-
-The default packaging is the plain Gradle build (NeoForge ModDev jar, no shading or bundling):
-
-```bash
-./gradlew build    # → build/libs/Descrycraft-<version>.jar
-```
-
-- The **Build** workflow (`.github/workflows/build.yml`) runs this on every push to `main` and on
-  pull requests, uploading the jar as a build artifact.
-- The **Release** workflow (`.github/workflows/release.yml`) builds and publishes a GitHub Release
-  with the jar attached whenever a `v*` tag is pushed.
-
-Cutting a release: bump `mod_version` in `gradle.properties`, commit, then push a matching tag
-(`git tag v1.0.1 && git push origin v1.0.1`).
-
-## Publishing to Modrinth / CurseForge
-
-The Release workflow also uploads the same jar to Modrinth and CurseForge through
-[mc-publish](https://github.com/Kir-Antipov/mc-publish). One-time setup:
-
-1. Create the project on each platform — the Modrinth dashboard, and the CurseForge author
-   dashboard (CurseForge projects need moderator approval before uploads are accepted).
-2. In repository **Settings → Secrets and variables → Actions**, add:
-   - variables `MODRINTH_PROJECT_ID` (slug or base62 id) and `CURSEFORGE_PROJECT_ID` (numeric id);
-   - secrets `MODRINTH_TOKEN` (PAT with *Create versions* scope) and `CURSEFORGE_TOKEN`
-     (API token from the CurseForge author dashboard).
-3. Listing assets live in `docs/`: `icon-512.png` (project icon), `drone-preview*.png` (gallery).
-
-Platforms without credentials are skipped automatically.
-
 ## Project layout
 
 - `src/main/java/dev/descrycraft/descrycraft/`
