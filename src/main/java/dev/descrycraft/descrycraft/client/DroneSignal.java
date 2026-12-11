@@ -89,7 +89,7 @@ public final class DroneSignal {
             return;
         }
 
-        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         if (main.width <= 0 || main.height <= 0) {
             return;
         }

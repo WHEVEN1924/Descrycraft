@@ -1,9 +1,9 @@
 package dev.descrycraft.descrycraft.server;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.descrycraft.descrycraft.Descrycraft;
-import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

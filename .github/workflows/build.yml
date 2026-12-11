@@ -27,6 +27,10 @@ jobs:
       - name: Verify 26.3 resources
         run: python3 tools/verify_resources.py
 
+      - name: Smoke test dedicated server and settings migration
+        timeout-minutes: 10
+        run: python3 tools/smoke_server.py
+
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:

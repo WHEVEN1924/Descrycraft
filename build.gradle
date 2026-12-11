@@ -23,6 +23,9 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            if (project.hasProperty('descrycraftSmokeTest')) {
+                gameDirectory = file('build/server-smoke')
+            }
         }
     }
 
