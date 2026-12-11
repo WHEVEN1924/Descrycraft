@@ -64,3 +64,9 @@ neoForge.ideSyncTask generateModMetadata
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+if (project.hasProperty('descrycraftSmokeTest')) {
+    tasks.named('runServer') {
+        standardInput = System.in
+    }
+}
