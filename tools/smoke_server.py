@@ -80,10 +80,13 @@ def main():
     (RUN / "eula.txt").write_text("eula=true\n")
     (RUN / "server.properties").write_text(
         "online-mode=false\nserver-port=0\nlevel-type=minecraft:flat\n"
+        'generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},'
+        '{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block",'
+        '"height":1}],"biome":"minecraft:plains"}\n'
         "generate-structures=false\nview-distance=2\nsimulation-distance=2\n"
     )
     legacy = RUN / "world/data/descrycraft_settings.dat"
-    current = RUN / "world/data/descrycraft/settings.dat"
+    current = RUN / "world/dimensions/minecraft/overworld/data/descrycraft/settings.dat"
     write_settings(legacy, False)
     log = boot(["descrycraft doorinteract", "descrycraft doorinteract true"])
     assert "Migrated legacy drone settings" in log, "Legacy migration did not run"
