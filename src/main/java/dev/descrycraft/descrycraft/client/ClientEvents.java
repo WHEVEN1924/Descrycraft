@@ -184,6 +184,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onExtractLevelRenderState(ExtractLevelRenderStateEvent event) {
         DroneVisor.suppressPilotNausea(event.getRenderState());
+        DroneSignal.extract(event.getRenderState());
     }
 
     /**
@@ -259,7 +260,7 @@ public final class ClientEvents {
      */
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent.AfterLevel event) {
-        DroneSignal.renderLevelStage(event.getLevelRenderState().worldPartialTicks);
+        DroneSignal.renderLevelStage(event.getLevelRenderState());
     }
 
     @SubscribeEvent

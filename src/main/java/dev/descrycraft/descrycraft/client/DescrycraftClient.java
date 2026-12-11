@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -28,6 +29,7 @@ public final class DescrycraftClient {
         modBus.addListener(DescrycraftClient::registerReloadListeners);
         modBus.addListener(DescrycraftClient::registerKeys);
         modBus.addListener(DescrycraftClient::registerScreens);
+        modBus.addListener(DescrycraftClient::registerPipelines);
         modBus.addListener(DescrycraftClient::registerPayloads);
         modBus.addListener(DescrycraftClient::onConfigLoading);
         modBus.addListener(DescrycraftClient::onConfigReloading);
@@ -80,6 +82,11 @@ public final class DescrycraftClient {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.RECON_DRONE.get(), DroneRenderer::new);
+    }
+
+    private static void registerPipelines(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(DroneSignal.PIPELINE);
+        event.registerPipeline(DroneNoise.PIPELINE);
     }
 
     /**

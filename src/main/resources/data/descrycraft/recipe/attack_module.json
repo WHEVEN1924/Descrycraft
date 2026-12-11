@@ -7,15 +7,9 @@
     " G "
   ],
   "key": {
-    "G": {
-      "item": "minecraft:gunpowder"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "T": {
-      "item": "minecraft:tnt"
-    }
+    "G": "minecraft:gunpowder",
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:tnt"
   },
   "result": {
     "id": "descrycraft:attack_module",

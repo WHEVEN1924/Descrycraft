@@ -7,18 +7,10 @@
     "CRC"
   ],
   "key": {
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "E": {
-      "item": "descrycraft:graphite_electrode"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "C": {
-      "item": "minecraft:copper_ingot"
-    }
+    "G": "minecraft:gold_ingot",
+    "E": "descrycraft:graphite_electrode",
+    "R": "minecraft:redstone",
+    "C": "minecraft:copper_ingot"
   },
   "result": {
     "id": "descrycraft:graphite_battery",

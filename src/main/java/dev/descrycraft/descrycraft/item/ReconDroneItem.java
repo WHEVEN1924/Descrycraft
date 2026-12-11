@@ -87,6 +87,7 @@ public class ReconDroneItem extends Item {
             drone.setOwner(player);
             // Whatever was fitted at the bench flies with it.
             drone.setModules(DroneModules.of(context.getItemInHand()));
+            drone.setModulesOff(DroneModules.offOf(context.getItemInHand()));
             drone.setBattery(batteryOf(context.getItemInHand()));
             drone.setDeltaMovement(Vec3.ZERO);
             level.addFreshEntity(drone);

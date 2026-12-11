@@ -7,15 +7,9 @@
     " I "
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "A": {
-      "item": "minecraft:amethyst_shard"
-    }
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "A": "minecraft:amethyst_shard"
   },
   "result": {
     "id": "descrycraft:customization_module",
