@@ -819,6 +819,13 @@ public class DroneLoadoutScreen extends Screen {
         lines.add(Component.translatable(on ? "screen.descrycraft.loadout.on" : "screen.descrycraft.loadout.off")
                 .withStyle(on ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
 
+        if (flag == DroneModules.ATTACK) {
+            lines.add(Component.translatable("tooltip.descrycraft.attack_role").withStyle(ChatFormatting.GOLD));
+        } else if (DroneModules.has(flag, DroneModules.RECON_ONLY)
+                && DroneModules.has(DroneModules.of(minecraft.player.getItemInHand(this.hand)), DroneModules.ATTACK)) {
+            lines.add(Component.translatable("tooltip.descrycraft.role_conflict").withStyle(ChatFormatting.RED));
+            return lines;
+        }
         if (flag == DroneModules.CUSTOMIZATION) {
             lines.add(Component.translatable("screen.descrycraft.loadout.always_on")
                     .withStyle(ChatFormatting.DARK_GRAY));
@@ -933,6 +940,9 @@ public class DroneLoadoutScreen extends Screen {
     private void toggle(ItemStack stack, int flag) {
         int installed = DroneModules.of(stack);
         int active = DroneModules.activeOf(stack);
+        if (DroneModules.has(installed, DroneModules.ATTACK) && DroneModules.has(flag, DroneModules.RECON_ONLY)) {
+            return;
+        }
         boolean wanted = !DroneModules.has(active, flag);
         if (wanted && !DroneModules.isSatisfied(active | flag, flag)) {
             return;

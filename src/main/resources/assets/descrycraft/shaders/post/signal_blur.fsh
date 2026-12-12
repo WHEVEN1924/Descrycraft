@@ -23,7 +23,7 @@ void main() {
         return;
     }
     // Final pass only. Hold the same damaged rows for two game ticks.
-    if (Link.x >= 0.12) {
+    if (Link.x >= 0.12 || Link.z > 0.0) {
         float loss = Link.x;
         float row = floor(texCoord.y * 78.0);
         float seed = floor(Link.y * 0.5);
@@ -35,6 +35,17 @@ void main() {
         color.r = texture(InSampler, uv + offset).r;
         color.b = texture(InSampler, uv - offset).b;
         color = mix(color, texture(InSampler, uv - offset * 5.0).rgb, tear * 0.30);
+        if (Link.z > 0.0) {
+            float mono = smoothstep(0.0, 0.65, Link.z);
+            float luminance = dot(color, vec3(0.299, 0.587, 0.114));
+            color = mix(color, vec3(luminance), mono);
+            // CRT raster and coarse phosphor grain. No moving grain with link effects disabled.
+            vec2 cell = floor(gl_FragCoord.xy * 0.5);
+            float speckle = fract(52.982 * fract(dot(cell, vec2(0.06711, 0.00584)) + seed * 0.013));
+            float scanline = 0.5 + 0.5 * cos(gl_FragCoord.y * 2.0944);
+            color *= 1.0 - 0.23 * Link.z * scanline;
+            color += vec3((speckle - 0.5) * loss * 0.38);
+        }
         float fade = smoothstep(0.83, 1.0, loss) * smoothstep(0.70, 1.0, cos(Link.y * 0.24));
         fragColor = vec4(color * (1.0 - 0.88 * fade), 1.0);
         return;

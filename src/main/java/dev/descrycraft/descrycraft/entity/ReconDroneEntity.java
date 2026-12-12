@@ -954,6 +954,11 @@ public class ReconDroneEntity extends Entity {
         this.entityData.set(DATA_MODULES, mask & DroneModules.ALL);
     }
 
+    /** The fitted board defines the hull even when switched off or unpowered. */
+    public boolean isAttackDrone() {
+        return DroneModules.has(getModules(), DroneModules.ATTACK);
+    }
+
     public boolean hasModule(int flag) {
         // 没电池就没有电，装了什么也跑不起来。这是"没电池的机体基本没用"最实在的一层：
         // 不只是画面糊、方向转不动，链路加成、速度、视野、战斗部和两块侦察板也一起停。
@@ -963,7 +968,7 @@ public class ReconDroneEntity extends Entity {
         }
         // 装了不等于在跑：改装界面上关掉的模块仍然算"已装"（工作台据此拒绝重复安装），
         // 但游戏逻辑一律按"已装且未关"来判，所以整个模组只有这一处需要合并两个掩码。
-        return DroneModules.has(this.getModules() & ~this.getModulesOff(), flag);
+        return DroneModules.has(DroneModules.running(getModules(), getModulesOff()), flag);
     }
 
     /** {@return the fitted modules currently switched off} */
@@ -1053,7 +1058,8 @@ public class ReconDroneEntity extends Entity {
         if (LINK_RANGE <= 0.0D) {
             return STATIC_ONSET;
         }
-        return this.linkRange() * (STATIC_ONSET / LINK_RANGE);
+        double onset = this.linkRange() * (STATIC_ONSET / LINK_RANGE);
+        return isAttackDrone() ? Math.min(onset, this.linkRange() * 0.125D) : onset;
     }
 
     /**
@@ -1074,7 +1080,8 @@ public class ReconDroneEntity extends Entity {
      * {@link #SPEED_MODULE_SPEED} for why.
      */
     public double flightSpeed() {
-        return this.hasModule(DroneModules.SPEED) ? SPEED_MODULE_SPEED : FLIGHT_SPEED;
+        double base = this.hasModule(DroneModules.SPEED) ? SPEED_MODULE_SPEED : FLIGHT_SPEED;
+        return isAttackDrone() ? base * 1.65D : base;
     }
 
     /**
@@ -1729,6 +1736,15 @@ public class ReconDroneEntity extends Entity {
             this.setDeltaMovement(Vec3.ZERO);
         }
 
+        // Skip passive, thrown and piloted survey work, including glow and threat notifications.
+        if (isAttackDrone()) {
+            if (lastPublished != null || !marked.isEmpty() || !markedPlayers.isEmpty()
+                    || !chestSnapshot.isEmpty() || !alerted.isEmpty()) {
+                clearMarks();
+            }
+            this.entityData.set(DATA_MARKS, 0);
+            return;
+        }
         if (++this.scanTimer >= SCAN_INTERVAL) {
             this.scanTimer = 0;
             this.scanForTargets(serverLevel);

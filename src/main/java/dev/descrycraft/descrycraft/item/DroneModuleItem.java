@@ -43,12 +43,16 @@ public class DroneModuleItem extends Item {
      * attack module from silently eating a slot it cannot use.
      */
     public boolean canInstallOn(int installed) {
-        return (installed & this.flag) == 0 && (installed & this.requires) == this.requires;
+        return !DroneModules.incompatible(installed, this.flag)
+                && (installed & this.flag) == 0 && (installed & this.requires) == this.requires;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> builder, TooltipFlag flag) {
+        if (this.flag == DroneModules.ATTACK || DroneModules.has(this.flag, DroneModules.RECON_ONLY)) {
+            builder.accept(Component.translatable("tooltip.descrycraft.role_conflict").withStyle(ChatFormatting.GOLD));
+        }
         builder.accept(Component.translatable(this.getDescriptionId() + ".desc")
                 .withStyle(ChatFormatting.GRAY));
         // One line per prerequisite, named from the module items themselves. The old version

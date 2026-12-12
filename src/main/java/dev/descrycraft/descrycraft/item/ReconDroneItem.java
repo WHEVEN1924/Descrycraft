@@ -195,7 +195,8 @@ public class ReconDroneItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> builder, TooltipFlag flag) {
-        builder.accept(Component.translatable("item.descrycraft.recon_drone.desc")
+        builder.accept(Component.translatable(DroneModules.has(DroneModules.of(stack), DroneModules.ATTACK)
+                ? "tooltip.descrycraft.attack_role" : "item.descrycraft.recon_drone.desc")
                 .withStyle(ChatFormatting.GRAY));
 
         int mask = DroneModules.of(stack);

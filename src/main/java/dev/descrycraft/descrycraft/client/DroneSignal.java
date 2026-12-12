@@ -42,7 +42,7 @@ public final class DroneSignal {
     private static float MAX_RADIUS = 6.0F;
     public static final double NO_BATTERY_SEVERITY = 1.8D;
 
-    private record Frame(float radius, float radialBlur, float loss, int droneId, int tick) {}
+    private record Frame(float radius, float radialBlur, float loss, float tube, int droneId, int tick) {}
 
     private DroneSignal() {}
 
@@ -62,7 +62,8 @@ public final class DroneSignal {
             return NO_BATTERY_SEVERITY;
         }
         double onset = drone.staticOnset();
-        double span = drone.linkRange() - onset;
+        double end = drone.linkRange() * (drone.isAttackDrone() ? 0.80D : 1.0D);
+        double span = end - onset;
         if (span <= 0.0D) {
             return 0.0D;
         }
@@ -80,9 +81,12 @@ public final class DroneSignal {
         Frame frame = null;
         if (DroneController.isLinked() && minecraft.player != null
                 && minecraft.getCameraEntity() instanceof ReconDroneEntity drone) {
-            float loss = (float) visualLoss(drone, Math.sqrt(drone.distanceToSqr(minecraft.player)));
+            double distance = Math.sqrt(drone.distanceToSqr(minecraft.player));
+            float loss = (float) visualLoss(drone, distance);
+            // Keep the monochrome penalty independent of animated noise and comfort options.
+            float tube = drone.isAttackDrone() && drone.hasBattery() ? (float) amount(drone, distance) : 0.0F;
             frame = new Frame(MAX_RADIUS * loss, DroneShake.radialBlur(),
-                    drone.hasBattery() ? loss : 0.0F, drone.getId(), drone.tickCount);
+                    drone.hasBattery() ? loss : 0.0F, tube, drone.getId(), drone.tickCount);
         }
         state.setRenderData(FRAME, frame);
     }
@@ -93,7 +97,8 @@ public final class DroneSignal {
             release();
             return;
         }
-        if (frame.loss() < 0.12F && frame.radius() < 0.5F && frame.radialBlur() <= 0.001F) {
+        if (frame.tube() <= 0.0F && frame.loss() < 0.12F
+                && frame.radius() < 0.5F && frame.radialBlur() <= 0.001F) {
             cachedDrone = -1;
             return;
         }
@@ -126,7 +131,8 @@ public final class DroneSignal {
             try (var mapped = uniforms.currentBuffer().map(false, true)) {
                 Std140Builder.intoBuffer(mapped.data()).putVec4(radius,
                         index % 2 == 0 ? 1.0F : 0.0F, index % 2 == 0 ? 0.0F : 1.0F, radial)
-                        .putVec4(index == last ? frame.loss() : 0.0F, frame.tick() % 12000, 0.0F, 0.0F);
+                        .putVec4(index == last ? frame.loss() : 0.0F, frame.tick() % 12000,
+                                index == last ? frame.tube() : 0.0F, 0.0F);
             }
             RenderTarget input = index % 2 == 0 ? main : swap;
             RenderTarget output = index % 2 == 0 ? swap : main;

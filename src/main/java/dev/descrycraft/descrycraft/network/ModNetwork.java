@@ -127,7 +127,8 @@ public final class ModNetwork {
         }
         // 客制化模块是这整个界面的门槛，关掉它界面本身也就没意义了 —— 界面上那颗开关是死的，
         // 这里是同一个决定的另一半。
-        if (flag == DroneModules.CUSTOMIZATION) {
+        if (flag == DroneModules.CUSTOMIZATION
+                || (DroneModules.has(installed, DroneModules.ATTACK) && DroneModules.has(flag, DroneModules.RECON_ONLY))) {
             return;
         }
 

@@ -6,7 +6,15 @@
 
 按住 W 仍沿镜头方向给出前进指令。转头后，机体需要时间消除原方向的速度。进弯前松开 W 可以缩小转弯半径。擦墙时仍可沿墙面滑动，正面高速碰撞会轻微回弹。
 
-默认从 48 格开始出现干扰，64 格达到上限。距离以实际链路配置和信号模块为准。越接近边界，转头和速度调整越迟缓。最弱信号下会短暂重复画面，仪表仍可读取。原有链路边界保持生效。
+侦查型默认从 48 格开始出现干扰，64 格达到上限。距离以实际链路配置和信号模块为准。越接近边界，转头和速度调整越迟缓。最弱信号下会短暂重复画面，仪表仍可读取。原有链路边界保持生效。
+
+## 机型分工
+
+工作台用攻击模块区分机型。装上后即为自爆型，关闭模块也不会恢复侦查。攻击模块和侦查加强、容器标记、预警雷达互斥。已有混装保存所有零件，侦查板停用。服务端跳过自爆型的目标扫描、发光标记、容器定位和威胁预警，投掷及无人驾驶时同样生效。
+
+自爆型的手动巡航上限是同配置侦查型的 1.65 倍。起步缓慢，中段加速突然，松开后滑行更远。鼠标输入放大，视角延迟跟进。旧版操控开关和侦查型的加减速、鼠标参数不改变这套手感。
+
+默认 64 格链路下，自爆型从 8 格开始褪色，约 36 格完全黑白，约 51 格达到最高干扰。信号模块按链路长度同比例延伸这些距离。舒适模式可减轻动态噪点，保留灰度和扫描线。
 
 ## 客户端配置 → 飞行
 
@@ -24,8 +32,9 @@
 ```sh
 ./gradlew build
 python3 tools/verify_resources.py
-javac -d build/flight-check src/main/java/dev/descrycraft/descrycraft/client/FlightDynamics.java tools/FlightDynamicsCheck.java
-java -cp build/flight-check dev.descrycraft.descrycraft.client.FlightDynamicsCheck
+javac -cp build/classes/java/main -d build/flight-check tools/FlightDynamicsCheck.java tools/DroneRoleCheck.java
+java -cp build/flight-check:build/classes/java/main dev.descrycraft.descrycraft.client.FlightDynamicsCheck
+java -cp build/flight-check:build/classes/java/main DroneRoleCheck
 ```
 
 客户端验收时先在开阔区域满速转向 90°，再低速重复，比较侧滑距离。斜擦墙面、垂直降落和正面碰墙分别检查滑动、静止和回弹。飞到链路边缘后返回，确认画面和操控恢复。断开再链接另一架无人机，检查无残留镜头偏移、杂讯或上一架的图像。切换舒适模式和旧版操控后重复。

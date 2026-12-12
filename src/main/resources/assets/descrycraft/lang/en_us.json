@@ -26,6 +26,8 @@
   "item.descrycraft.signal_module_mk1.desc": "Adds 32 blocks of link range, so the drone can be flown farther out",
   "item.descrycraft.signal_module_mk2.desc": "A further 32 blocks on top of the first tier; both tiers together give 64",
   "item.descrycraft.speed_module.desc": "Removes the cruise governor: top speed becomes 1.5x a sprinting player, about 8.4 blocks/s",
+  "tooltip.descrycraft.attack_role": "High speed, delayed steering, weak video. Disabling the attack board does not restore recon.",
+  "tooltip.descrycraft.role_conflict": "Attack and recon boards are incompatible, including radar and container marking.",
   "item.descrycraft.attack_module.desc": "Lets the drone dive into a target or be blown by key, 125 damage within 3 blocks",
   "item.descrycraft.copper_battery.desc": "Fits the drone with 25% charge, about 12.5 minutes of flight",
   "item.descrycraft.graphite_electrode.desc": "Half of a graphite battery; the pack's recipe needs two",

@@ -50,6 +50,19 @@ public final class DroneModules {
      */
     public static final int FOLLOW = 256;
 
+    public static final int RECON_ONLY = RECON_BOOST | ALERT_RADAR | CONTAINER_MARKER;
+
+    public static boolean incompatible(int installed, int flag) {
+        return has(installed, ATTACK) && has(flag, RECON_ONLY)
+                || has(installed, RECON_ONLY) && flag == ATTACK;
+    }
+
+    // Existing mixed stacks retain their components but cannot run both roles.
+    public static int running(int installed, int off) {
+        int active = installed & ~off;
+        return has(installed, ATTACK) ? active & ~RECON_ONLY : active;
+    }
+
     /**
      * Every bit this build knows about.
      *
@@ -95,7 +108,7 @@ public final class DroneModules {
 
     /** {@return the modules actually running: fitted, minus the ones switched off} */
     public static int activeOf(ItemStack stack) {
-        return of(stack) & ~offOf(stack);
+        return running(of(stack), offOf(stack));
     }
 
     /**

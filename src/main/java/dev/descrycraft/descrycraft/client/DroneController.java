@@ -336,6 +336,9 @@ public final class DroneController {
             return;
         }
         DroneHud.clearDropout();
+        if (drone.isAttackDrone()) {
+            DroneMarkerOverlay.clear();
+        }
         DroneControlState.pilotedDroneId = droneId;
         lockedYaw = minecraft.player.getYRot();
         lockedPitch = minecraft.player.getXRot();
@@ -426,7 +429,7 @@ public final class DroneController {
             return;
         }
 
-        linkLoss = legacyFlight || drone.isCharging() ? 0.0D
+        linkLoss = (legacyFlight && !drone.isAttackDrone()) || drone.isCharging() ? 0.0D
                 : DroneSignal.amount(drone, Math.sqrt(drone.distanceToSqr(minecraft.player)));
         syncLook();
         holdPlayer(minecraft.player);
@@ -900,13 +903,17 @@ public final class DroneController {
             lookPitch = lookDesiredPitch;
         }
 
+        boolean heavy = drone.isAttackDrone();
+        float gain = (float) (heavy ? 2.35D : LOOK_GAIN);
         if (deltaYaw != 0.0F || deltaPitch != 0.0F) {
-            lookDesiredYaw = Mth.wrapDegrees(lookDesiredYaw + deltaYaw * (float) LOOK_GAIN);
-            lookDesiredPitch = Mth.clamp(lookDesiredPitch + deltaPitch * (float) LOOK_GAIN,
+            lookDesiredYaw = Mth.wrapDegrees(lookDesiredYaw + deltaYaw * gain);
+            lookDesiredPitch = Mth.clamp(lookDesiredPitch + deltaPitch * gain,
                     -90.0F, 90.0F);
         }
 
-        double k = 1.0D - Math.exp(-frameSeconds() / (LOOK_TAU + 0.16D * linkLoss * linkLoss));
+        // High angular gain with a slow response makes an overcorrection persist after release.
+        double tau = heavy ? 0.19D : LOOK_TAU;
+        double k = 1.0D - Math.exp(-frameSeconds() / (tau + 0.16D * linkLoss * linkLoss));
         lookYaw = Mth.wrapDegrees(lookYaw + (float) (Mth.wrapDegrees(lookDesiredYaw - lookYaw) * k));
         lookPitch += (float) ((lookDesiredPitch - lookPitch) * k);
 
@@ -1221,18 +1228,21 @@ public final class DroneController {
 
         // The airframe's own ceiling, not the base one: a drone carrying the governor module flies
         // faster, and the client is the side that actually flies it. The server never has to agree
-        // on this number - it only bounds a single packet by MAX_STEP, and even the boosted cruise
-        // is a quarter of that.
+        // on this number. The server bounds each movement packet by MAX_STEP.
         double cruise = drone.flightSpeed();
         Vec3 target = direction.scale(cruise);
 
         double step = target.lengthSqr() >= drift.lengthSqr() ? FLIGHT_ACCEL : FLIGHT_DECEL;
         previousImpact = impact;
         impact *= 0.52D;
-        if (!legacyFlight) {
+        boolean legacy = legacyFlight && !drone.isAttackDrone();
+        if (!legacy) {
             double alignment = drift.dot(target) / Math.max(1.0E-9D, drift.length() * target.length());
-            step = FlightDynamics.step(drift.length(), cruise, alignment, linkLoss,
-                    FLIGHT_ACCEL, FLIGHT_DECEL, target.lengthSqr() < 1.0E-9D);
+            boolean idle = target.lengthSqr() < 1.0E-9D;
+            step = drone.isAttackDrone()
+                    ? FlightDynamics.rushStep(drift.length(), cruise, alignment, linkLoss, idle)
+                    : FlightDynamics.step(drift.length(), cruise, alignment, linkLoss,
+                            FLIGHT_ACCEL, FLIGHT_DECEL, idle);
         }
         Vec3 gap = target.subtract(drift);
         double gapLength = gap.length();
@@ -1258,7 +1268,7 @@ public final class DroneController {
         Vec3 before = drone.position();
         drone.move(MoverType.SELF, drift);
         if (drone.horizontalCollision || drone.verticalCollision) {
-            if (legacyFlight) {
+            if (legacy) {
                 drift = Vec3.ZERO;
             } else {
                 Vec3 moved = drone.position().subtract(before);
@@ -1285,7 +1295,7 @@ public final class DroneController {
                 drift = Vec3.ZERO;
             } else if (clamped.distanceToSqr(drone.position()) > 1.0E-9D) {
                 drone.setPos(clamped.x, clamped.y, clamped.z);
-                if (!legacyFlight) {
+                if (!legacy) {
                     Vec3 outward = clamped.subtract(minecraft.player.position()).normalize();
                     drift = drift.subtract(outward.scale(Math.max(0.0D, drift.dot(outward))));
                 }

@@ -26,6 +26,14 @@ public final class FlightDynamicsCheck {
     }
 
     public static void main(String[] args) {
+        double top = CRUISE * 1.65;
+        double start = FlightDynamics.rushStep(0, top, 1, 0, false);
+        double surge = FlightDynamics.rushStep(top * 0.7, top, 1, 0, false);
+        check(start < step(0, 1, 0, false) && surge > 4 * start, "Expected delayed surge");
+        check(FlightDynamics.rushStep(top, top, 0, 0, false) < surge, "Sharp turns must keep momentum");
+        check(FlightDynamics.rushStep(top, top, 1, 1, false) < surge, "Weak link reduces response");
+        check(FlightDynamics.rushStep(top, top, 0, 0, true) < step(CRUISE, 0, 0, true),
+                "Fast hull should coast farther");
         double turn = step(CRUISE, 0, 0, false);
         check(turn < step(CRUISE, 1, 0, false), "Turn should take longer than straight acceleration");
         check(turn < step(0.02, 0, 0, false), "Low speed turns should be easier");

@@ -26,6 +26,8 @@
   "item.descrycraft.signal_module_mk1.desc": "装载后链路距离 +32 格，无人机可以飞得更远",
   "item.descrycraft.signal_module_mk2.desc": "在信号模块 I 的基础上再加 32 格，两级都装即 +64 格",
   "item.descrycraft.speed_module.desc": "解除巡航限速，最高速度提升到玩家疾跑的 1.5 倍（约 8.4 格/秒）",
+  "tooltip.descrycraft.attack_role": "自爆型 · 高速难控，图传提前衰减，无侦查能力。关闭攻击模块也不会恢复侦查。",
+  "tooltip.descrycraft.role_conflict": "攻击模块与侦查加强、容器标记、预警雷达互斥。",
   "item.descrycraft.attack_module.desc": "装载后无人机可冲刺撞击自爆，也可按键引爆，半径 3 格内造成 125 点爆炸伤害",
   "item.descrycraft.copper_battery.desc": "装上后为无人机提供 25% 电量，约 12.5 分钟",
   "item.descrycraft.graphite_electrode.desc": "石墨电池的合成材料，一块电池要两块电极",
