@@ -3,6 +3,8 @@ package dev.descrycraft.descrycraft.client;
 import dev.descrycraft.descrycraft.Descrycraft;
 import dev.descrycraft.descrycraft.network.DroneAlertPayload;
 import dev.descrycraft.descrycraft.network.DroneLinkPayload;
+import dev.descrycraft.descrycraft.network.ModNetwork;
+import dev.descrycraft.descrycraft.network.SmokePayload;
 import dev.descrycraft.descrycraft.network.DroneScanPayload;
 import dev.descrycraft.descrycraft.registry.ModEntities;
 import dev.descrycraft.descrycraft.registry.ModMenus;
@@ -119,7 +121,8 @@ public final class DescrycraftClient {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1")
+        event.registrar(ModNetwork.VERSION)
+                .playToClient(SmokePayload.TYPE, SmokePayload.STREAM_CODEC, SmokeView::receive)
                 .playToClient(
                         DroneLinkPayload.TYPE,
                         DroneLinkPayload.STREAM_CODEC,

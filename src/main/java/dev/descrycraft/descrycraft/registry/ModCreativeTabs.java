@@ -24,6 +24,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DRONE_PROPELLER.get());
                         output.accept(ModItems.RECON_DRONE.get());
                         output.accept(ModItems.ATTACK_DRONE.get());
+                        output.accept(ModItems.HIGH_EXPLOSIVE.get());
+                        output.accept(ModItems.SMOKE.get());
                         output.accept(ModItems.RECON_BOOST_MODULE.get());
                         output.accept(ModItems.CONTAINER_MARKER_MODULE.get());
                         output.accept(ModItems.ALERT_RADAR_MODULE.get());

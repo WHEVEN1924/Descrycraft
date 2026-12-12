@@ -111,9 +111,6 @@ public final class DescrycraftConfig {
         public final ModConfigSpec.DoubleValue chargeCone;
         public final ModConfigSpec.DoubleValue chargeConeSlack;
         public final ModConfigSpec.IntValue chargeCooldownTicks;
-        public final ModConfigSpec.DoubleValue chargeExplosionRadius;
-        public final ModConfigSpec.DoubleValue chargeCraterRadius;
-        public final ModConfigSpec.DoubleValue chargeDamage;
         public final ModConfigSpec.DoubleValue chargeEchoChase;
         public final ModConfigSpec.IntValue chargeStaticTicks;
 
@@ -387,15 +384,6 @@ public final class DescrycraftConfig {
             chargeCooldownTicks = builder
                     .comment("两次冲刺之间的冷却刻数")
                     .defineInRange("cooldownTicks", 40, 0, 1200);
-            chargeExplosionRadius = builder
-                    .comment("爆炸半径（格）")
-                    .defineInRange("explosionRadius", 3.0D, 0.0D, 16.0D);
-            chargeCraterRadius = builder
-                    .comment("实际破坏方块的范围（格），比爆炸半径小则以留坑")
-                    .defineInRange("craterRadius", 2.0D, 0.0D, 16.0D);
-            chargeDamage = builder
-                    .comment("爆炸对范围内每个实体的固定伤害，不随距离衰减")
-                    .defineInRange("damage", 125.0D, 0.0D, 10000.0D);
             chargeEchoChase = builder
                     .comment("冲刺时客户端追赶服务端位置的每刻比例，0~1")
                     .defineInRange("echoChase", 0.9D, 0.05D, 1.0D);

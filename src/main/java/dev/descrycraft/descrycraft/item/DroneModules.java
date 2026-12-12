@@ -44,14 +44,19 @@ public final class DroneModules {
     public static final int FOLLOW = 256;
 
     public static final int GIMBAL = 512;
+    public static final int HIGH_EXPLOSIVE = 1024;
+    public static final int SMOKE = 2048;
+    public static final int PAYLOADS = HIGH_EXPLOSIVE | SMOKE;
     public static final int RECON_ONLY = GIMBAL | RECON_BOOST | ALERT_RADAR | CONTAINER_MARKER;
 
     public static boolean supports(boolean attack, int flag) {
-        return Integer.bitCount(flag) == 1 && has(ALL, flag) && !(attack && has(flag, RECON_ONLY));
+        return Integer.bitCount(flag) == 1 && has(ALL, flag) && !has(flag, attack ? RECON_ONLY : PAYLOADS);
     }
 
     public static int running(int installed, int off, boolean attack) {
-        return installed & ALL & ~off & (attack ? ~RECON_ONLY : ALL);
+        int active = installed & ALL & ~off & (attack ? ~RECON_ONLY : ~PAYLOADS);
+        // Malformed old stacks never combine effects.
+        return has(active, SMOKE) ? active & ~HIGH_EXPLOSIVE : active;
     }
 
     /**
@@ -61,7 +66,7 @@ public final class DroneModules {
      * client, and the drone's tooltip walks the fitted bits. Both used to spell the flags out by
      * hand, which silently drops a new module the moment one is added - so they read this instead.
      */
-    public static final int ALL = GIMBAL | SIGNAL_MK1 | SIGNAL_MK2 | SPEED
+    public static final int ALL = PAYLOADS | GIMBAL | SIGNAL_MK1 | SIGNAL_MK2 | SPEED
             | RECON_BOOST | ALERT_RADAR | CONTAINER_MARKER | FOLLOW;
 
     /**
@@ -72,7 +77,7 @@ public final class DroneModules {
      * lookup below. It matches the creative tab's order, so a drone's tooltip lists its modules in
      * the same sequence the player picked them up in.
      */
-    public static final int[] FLAGS = {GIMBAL, RECON_BOOST, CONTAINER_MARKER, ALERT_RADAR,
+    public static final int[] FLAGS = {HIGH_EXPLOSIVE, SMOKE, GIMBAL, RECON_BOOST, CONTAINER_MARKER, ALERT_RADAR,
             SIGNAL_MK1, SIGNAL_MK2, SPEED, FOLLOW};
 
     private DroneModules() {
@@ -131,13 +136,13 @@ public final class DroneModules {
     }
 
     public static void install(ItemStack stack, int flag) {
-        if (supports(attackHull(stack), flag)) {
+        if (supports(attackHull(stack), flag) && !(has(flag, PAYLOADS) && has(of(stack), PAYLOADS))) {
             set(stack, of(stack) | flag);
         }
     }
 
     public static boolean canRemove(int installed, int flag) {
-        return supports(false, flag) && has(installed, flag)
+        return Integer.bitCount(flag) == 1 && has(ALL, flag) && has(installed, flag)
                 && !(flag == SIGNAL_MK1 && has(installed, SIGNAL_MK2));
     }
 
@@ -177,6 +182,8 @@ public final class DroneModules {
     /** {@return the item that installs the given single-bit flag, or an empty stack} */
     public static ItemStack moduleStack(int flag) {
         return switch (flag) {
+            case HIGH_EXPLOSIVE -> new ItemStack(ModItems.HIGH_EXPLOSIVE.get());
+            case SMOKE -> new ItemStack(ModItems.SMOKE.get());
             case GIMBAL -> new ItemStack(ModItems.GIMBAL_MODULE.get());
             case SIGNAL_MK1 -> new ItemStack(ModItems.SIGNAL_MODULE_MK1.get());
             case SIGNAL_MK2 -> new ItemStack(ModItems.SIGNAL_MODULE_MK2.get());

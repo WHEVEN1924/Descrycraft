@@ -40,6 +40,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public final class ModNetwork {
+    public static final String VERSION = "3";
 
     private ModNetwork() {
     }
@@ -47,7 +48,7 @@ public final class ModNetwork {
     /**
      * 三个方向各注册各的。
      *
-     * <p>服务端 -> 客户端的三个包在客户端上带着真正的处理逻辑注册（见
+     * <p>服务端 -> 客户端的包在客户端上带着真正的处理逻辑注册（见
      * {@code DescrycraftClient#registerPayloads}），但<b>专用服务器上还得再登记一次编码器</b>：
      * 注册表是发送侧唯一的编码器来源 —— {@code NetworkRegistry#getCodec} 在查不到登记时
      * 直接返回 {@code null}，于是服务器发出去的每一个快照都会编码失败。客户端那份注册只在
@@ -58,7 +59,7 @@ public final class ModNetwork {
      * 会直接抛 "already registered"。
      */
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("2");
+        PayloadRegistrar registrar = event.registrar(VERSION);
         registrar.playToServer(DroneActionPayload.TYPE, DroneActionPayload.STREAM_CODEC, ModNetwork::handleAction);
         registrar.playToServer(DroneMovePayload.TYPE, DroneMovePayload.STREAM_CODEC, ModNetwork::handleMove);
         registrar.playToServer(DroneLoadoutPayload.TYPE, DroneLoadoutPayload.STREAM_CODEC,
@@ -67,6 +68,7 @@ public final class ModNetwork {
         if (FMLEnvironment.getDist() == Dist.DEDICATED_SERVER) {
             registrar.playToClient(DroneLinkPayload.TYPE, DroneLinkPayload.STREAM_CODEC, ModNetwork::ignore);
             registrar.playToClient(DroneScanPayload.TYPE, DroneScanPayload.STREAM_CODEC, ModNetwork::ignore);
+            registrar.playToClient(SmokePayload.TYPE, SmokePayload.STREAM_CODEC, ModNetwork::ignore);
             registrar.playToClient(DroneAlertPayload.TYPE, DroneAlertPayload.STREAM_CODEC, ModNetwork::ignore);
         }
     }

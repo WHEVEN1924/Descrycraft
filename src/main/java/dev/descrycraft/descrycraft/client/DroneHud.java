@@ -602,7 +602,9 @@ public final class DroneHud {
         int charge = drone.batteryCharge();
         int seconds = charge * ReconDroneEntity.BATTERY_DRAIN_TICKS / 20;
         int bars = (int) Math.round(5 * Math.max(0, 1 - DroneSignal.amount(drone, range)));
-        String mode = translate(drone.isAttackDrone() ? "hud.descrycraft.attack" : "hud.descrycraft.recon");
+        String mode = translate(!drone.isAttackDrone() ? "hud.descrycraft.recon"
+                : drone.hasModule(DroneModules.SMOKE) ? "hud.descrycraft.smoke"
+                : drone.hasModule(DroneModules.HIGH_EXPLOSIVE) ? "hud.descrycraft.he" : "hud.descrycraft.air");
         String battery = drone.hasBattery() ? charge + "%" : translate("hud.descrycraft.battery_none");
         String clock = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
         String powerText = compact ? battery : battery + "  " + clock;

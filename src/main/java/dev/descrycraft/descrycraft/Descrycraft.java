@@ -44,6 +44,7 @@ public final class Descrycraft {
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITY_TYPES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
+        dev.descrycraft.descrycraft.registry.DroneEffects.EFFECTS.register(modBus);
         ModMenus.MENUS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         modBus.addListener(ModNetwork::register);

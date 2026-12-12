@@ -5,7 +5,7 @@ public final class DroneRoleCheck {
     public static void main(String[] args) {
         for (int flag : DroneModules.FLAGS) {
             boolean recon = DroneModules.has(flag, DroneModules.RECON_ONLY);
-            if (!DroneModules.supports(false, flag) || DroneModules.supports(true, flag) == recon) {
+            if (DroneModules.supports(false, flag) == DroneModules.has(flag, DroneModules.PAYLOADS) || DroneModules.supports(true, flag) == recon) {
                 throw new AssertionError("Wrong hull for " + flag);
             }
         }
@@ -14,10 +14,11 @@ public final class DroneRoleCheck {
                     || DroneModules.supports(attack, DroneModules.SPEED | DroneModules.FOLLOW)) {
                 throw new AssertionError("Accepted retired or composite flag");
             }
-            for (int mask = 0; mask < 1024; mask++) {
-                for (int off = 0; off < 1024; off++) {
+            for (int mask = 0; mask < 4096; mask++) {
+                for (int off = 0; off < 4096; off++) {
                     int result = DroneModules.running(mask, off, attack);
-                    int allowed = attack ? 4 | 8 | 16 | 256 : 1020;
+                    int allowed = attack ? 4 | 8 | 16 | 256 | 3072 : 1020;
+                    if ((mask & ~off & 2048) != 0) allowed &= ~1024;
                     if (result != (mask & ~off & allowed)) {
                         throw new AssertionError("Unexpected active set for " + mask + "/" + off);
                     }

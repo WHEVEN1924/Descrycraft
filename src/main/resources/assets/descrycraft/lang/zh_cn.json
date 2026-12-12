@@ -25,7 +25,7 @@
   "item.descrycraft.signal_module_mk1.desc": "装载后链路距离 +32 格，无人机可以飞得更远",
   "item.descrycraft.signal_module_mk2.desc": "在信号模块 I 的基础上再加 32 格，两级都装即 +64 格",
   "item.descrycraft.speed_module.desc": "巡航速度至少提升 20%",
-  "tooltip.descrycraft.attack_role": "自爆型 · 高速、弱图传，不具备侦查能力",
+  "tooltip.descrycraft.attack_role": "自爆型 · 默认空爆，可改装高爆或烟雾，无侦查功能",
   "tooltip.descrycraft.role_conflict": "仅适用于侦查无人机",
   "item.descrycraft.copper_battery.desc": "装上后为无人机提供 25% 电量，约 12.5 分钟",
   "item.descrycraft.graphite_electrode.desc": "石墨电池的合成材料，一块电池要两块电极",
@@ -171,5 +171,14 @@
   "hud.descrycraft.link": "图传",
   "hud.descrycraft.lens": "云台",
   "screen.descrycraft.loadout.remove": "左键开关 · 右键拆回背包",
-  "screen.descrycraft.loadout.remove_tier": "请先拆下信号模块 II"
+  "screen.descrycraft.loadout.remove_tier": "请先拆下信号模块 II",
+  "item.descrycraft.high_explosive": "高爆弹头",
+  "item.descrycraft.high_explosive.desc": "自爆型专用 · 3 格内造成 80 点伤害，直击可破坏黑曜石或下界合金块",
+  "item.descrycraft.smoke": "烟雾弹头",
+  "item.descrycraft.smoke.desc": "自爆型专用 · 释放持续 15 秒的浓烟，无直接伤害",
+  "effect.descrycraft.fragment_hit": "破片命中",
+  "effect.descrycraft.suppressed": "压制",
+  "hud.descrycraft.air": "空爆",
+  "hud.descrycraft.he": "高爆",
+  "hud.descrycraft.smoke": "烟雾"
 }

@@ -38,15 +38,11 @@ import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -383,12 +379,6 @@ public class ReconDroneEntity extends Entity {
     public static double CHARGE_CONE_SLACK = 36.0D;
     /** Ticks before the warhead can be armed again. Stops a held sprint key from re-triggering. */
     public static int CHARGE_COOLDOWN_TICKS = 40;
-    /** Blast radius. Three blocks covers a doorway and the room behind it. */
-    public static float CHARGE_EXPLOSION_RADIUS = 3.0F;
-    /** Blocks are only broken within this distance of the impact point. */
-    public static double CHARGE_CRATER = 2.0D;
-    /** Flat damage every entity in the blast takes, before armour and enchantments. */
-    public static float CHARGE_DAMAGE = 125.0F;
     /**
      * 引爆后满屏雪花屏的刻数。
      *
@@ -807,9 +797,6 @@ public class ReconDroneEntity extends Entity {
         CHARGE_CONE = common.chargeCone.get();
         CHARGE_CONE_SLACK = common.chargeConeSlack.get();
         CHARGE_COOLDOWN_TICKS = common.chargeCooldownTicks.get();
-        CHARGE_EXPLOSION_RADIUS = common.chargeExplosionRadius.get().floatValue();
-        CHARGE_CRATER = common.chargeCraterRadius.get();
-        CHARGE_DAMAGE = common.chargeDamage.get().floatValue();
         CHARGE_ECHO_CHASE = common.chargeEchoChase.get();
         CHARGE_STATIC_TICKS = common.chargeStaticTicks.get();
     }
@@ -2206,6 +2193,7 @@ public class ReconDroneEntity extends Entity {
             return;
         }
 
+        Vec3 before = this.position();
         this.move(MoverType.SELF, motion);
         // The nose is not re-pointed from the motion here. It used to be, back when the run was a
         // fixed stoop and the server was the only thing that knew which way it went; now the pilot
@@ -2217,7 +2205,9 @@ public class ReconDroneEntity extends Entity {
             // 那无人机在屏幕上穿过去的那具身体，在服务端根本不在那儿。
             LOGGER.info("[descrycraft] charge hit terrain at {} - no entity in the swept box. {}",
                     this.position(), this.describeNearestTarget(level));
-            this.detonate(level, this.position());
+            Vec3 blocked = motion.subtract(position().subtract(before));
+            BlockPos contact = DroneImpact.contact(level, getBoundingBox(), blocked);
+            this.detonate(level, this.position(), contact);
         }
     }
 
@@ -2253,45 +2243,16 @@ public class ReconDroneEntity extends Entity {
                 && entity.isPickable();
     }
 
-    /**
-     * Goes off.
-     *
-     * <p>The damage is flat rather than distance scaled. Vanilla's calculator falls off with range,
-     * which is right for a TNT crater and wrong here: a warhead that does twenty points at the
-     * point of impact and four at the edge cannot be aimed at anything in particular. Overriding
-     * {@code getEntityDamageAmount} to a constant is the only way to promise the same twenty to
-     * whatever the nose touches, and it is still delivered as an explosion, so protection and
-     * blast protection reduce it exactly as they would a creeper.
-     *
-     * <p>The crater is kept small by {@code shouldBlockExplode} rather than by shrinking the blast:
-     * the radius still governs who is caught, only the block damage is clipped to the impact point.
-     */
     private void detonate(ServerLevel level, Vec3 at) {
+        detonate(level, at, null);
+    }
+
+    private void detonate(ServerLevel level, Vec3 at, @Nullable BlockPos contact) {
         this.entityData.set(DATA_CHARGING, false);
         this.setDeltaMovement(Vec3.ZERO);
-
-        // Read the pilot before anything unwinds the link, so the blast is credited to them.
-        ServerPlayer pilot = this.getPilot();
-        DamageSource source = level.damageSources().explosion(this, pilot);
-        ExplosionDamageCalculator calculator = new ExplosionDamageCalculator() {
-            @Override
-            public float getEntityDamageAmount(Explosion explosion, Entity entity, float exposure) {
-                return CHARGE_DAMAGE;
-            }
-
-            @Override
-            public boolean shouldBlockExplode(Explosion explosion, BlockGetter reader, BlockPos pos,
-                                              BlockState state, float power) {
-                return pos.distToCenterSqr(at.x, at.y, at.z) <= CHARGE_CRATER * CHARGE_CRATER;
-            }
-        };
-
-        // The airframe is the blast's own source, so it is excluded from the damage sweep as well
-        // as latched out of hurt(); between the two, the drone cannot be killed twice.
         this.detonating = true;
         try {
-            level.explode(this, source, calculator, at.x, at.y, at.z,
-                    CHARGE_EXPLOSION_RADIUS, false, Level.ExplosionInteraction.MOB);
+            DroneImpact.apply(level, this, at, contact);
         } finally {
             this.detonating = false;
         }

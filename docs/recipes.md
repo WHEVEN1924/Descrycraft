@@ -36,6 +36,8 @@ The Module Workbench accepts a drone in the left slot, a board in the middle slo
 
 | Module | Requires | Effect |
 | --- | --- | --- |
+| High Explosive | Attack drone | 80 base damage within 3 blocks |
+| Smoke | Attack drone | Dense smoke for 15 seconds without damage |
 | Optical Gimbal | Recon drone | Free look, four zoom levels and improved reception |
 | Recon Boost | Recon drone | Wider scan cone and longer range |
 | Container Marker | Recon drone | Container markers |
@@ -80,6 +82,8 @@ Drone propeller                    Recon drone
 ### Separate airframes and optical gimbal
 
 Both drone recipes use four propellers in the corners and a chassis in the center. The attack drone recipe adds a redstone block in the top middle slot. The optical gimbal uses a spyglass in the center, iron ingots above and below, and redstone dust on both sides.
+
+Attack drones use airburst by default. The workbench accepts one replacement at a time. Turning it off or removing it restores airburst. In the crafting grid, place amethyst shards above and below the center and redstone dust on the left and right. Use obsidian in the center for High Explosive or white wool for Smoke.
 
 Each retired loose attack or customization board can be crafted into one chassis.
 

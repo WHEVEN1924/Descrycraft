@@ -36,6 +36,13 @@ public final class ModItems {
     public static final DeferredItem<Item> CUSTOMIZATION_MODULE = ITEMS.registerSimpleItem("customization_module");
     public static final DeferredItem<Item> ATTACK_MODULE = ITEMS.registerSimpleItem("attack_module");
 
+    public static final DeferredItem<DroneModuleItem> HIGH_EXPLOSIVE =
+            ITEMS.registerItem("high_explosive", properties -> new DroneModuleItem(properties,
+                    DroneModules.HIGH_EXPLOSIVE, 0), () -> new Item.Properties().stacksTo(16));
+    public static final DeferredItem<DroneModuleItem> SMOKE =
+            ITEMS.registerItem("smoke", properties -> new DroneModuleItem(properties,
+                    DroneModules.SMOKE, 0), () -> new Item.Properties().stacksTo(16));
+
     public static final DeferredItem<DroneModuleItem> GIMBAL_MODULE =
             ITEMS.registerItem("gimbal_module", properties -> new DroneModuleItem(properties,
                     DroneModules.GIMBAL, 0), () -> new Item.Properties().stacksTo(16));

@@ -61,6 +61,8 @@ def boot(commands):
         assert process.returncode == 0, f"Server exited with {process.returncode}"
         assert started, "Server never completed startup"
         text = "".join(log)
+        assert "Verified impact, cover and smoke volume" in text, "Impact checks did not complete"
+        assert "Encountered an unexpected exception" not in text, "Server crashed during test"
         assert "Error loading recipe" not in text, "A recipe failed to load"
         assert "Couldn't parse data file" not in text, "A data resource failed to load"
         return text

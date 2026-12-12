@@ -333,6 +333,28 @@ def build_item_icon(attack: bool = False) -> Canvas:
     return canvas
 
 
+def build_payload_icon(name: str) -> Canvas:
+    board = name in ("high_explosive", "smoke")
+    size = 16 if board else 18
+    canvas = Canvas(size, size)
+    if board:
+        _module_board(canvas)
+    pattern = {
+        "high_explosive": ("....x...", ".x..x..x", "..xxxxx.", ".xx##xx.", "xxx##xxx", "..xxxx..", ".x.xx.x.", "...x...."),
+        "smoke": ("...###..", "..####x.", "..xxx...", "....##x.", ".###xx..", "###xxx#.", "x######x", ".xxxxxx."),
+        "fragment_hit": (".....x##", "..x..##x", ".xx..#x.", ".x..x...", "....xx..", "..#..x..", ".##.....", "xx......"),
+        "suppressed": ("...xx...", ".xx..xx.", "x.....xx", "x..xx..x", "x..xx..x", "xx.....x", ".xx..xx.", "...xx..."),
+    }[name]
+    accent = STEEL if name == "smoke" else CYAN if name == "suppressed" else CORE_HOT
+    scale = 1 if board else 2
+    offset = 4 if board else 1
+    for y, row in enumerate(pattern):
+        for x, pixel in enumerate(row):
+            if pixel != ".":
+                canvas.fill(offset + x * scale, offset + y * scale, scale, scale, LIGHT if pixel == "#" else accent)
+    return canvas
+
+
 def build_gimbal_icon() -> Canvas:
     canvas = Canvas(16, 16)
     _module_board(canvas)
@@ -841,6 +863,9 @@ def main() -> None:
         os.path.join(paths.TEXTURE_DIR, "entity", "recon_drone_glow_red.png"))
 
     write(build_item_icon(attack=True), "textures", "item", "attack_drone.png")
+    for name in ("smoke", "high_explosive", "fragment_hit", "suppressed"):
+        folder = "item" if name in ("smoke", "high_explosive") else "mob_effect"
+        write(build_payload_icon(name), "textures", folder, name + ".png")
     write(build_gimbal_icon(), "textures", "item", "gimbal_module.png")
     write(build_item_icon(), "textures", "item", "recon_drone.png")
     write(build_chassis_icon(), "textures", "item", "drone_chassis.png")

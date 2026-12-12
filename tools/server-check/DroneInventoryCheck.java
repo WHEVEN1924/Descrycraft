@@ -6,6 +6,14 @@ import dev.descrycraft.descrycraft.registry.ModDataComponents;
 import dev.descrycraft.descrycraft.registry.ModEntities;
 import dev.descrycraft.descrycraft.registry.ModItems;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import dev.descrycraft.descrycraft.entity.DroneImpact;
+import dev.descrycraft.descrycraft.registry.DroneEffects;
+import dev.descrycraft.descrycraft.server.SmokeClouds;
+import dev.descrycraft.descrycraft.network.SmokePayload;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -50,8 +58,87 @@ public final class DroneInventoryCheck {
             check(DroneModules.remove(stack, DroneModules.GIMBAL).is(ModItems.GIMBAL_MODULE.get()), "Lost board");
             check(DroneModules.remove(stack, DroneModules.GIMBAL).isEmpty(), "Duplicated board");
             check(ModItems.GIMBAL_MODULE.get().canInstallOn(stack) != attack, "Bench hull filter");
+            check(ModItems.SMOKE.get().canInstallOn(stack) == attack, "Smoke eligibility");
+            DroneModules.install(stack, DroneModules.SMOKE);
+            check(!ModItems.HIGH_EXPLOSIVE.get().canInstallOn(stack), "Simultaneous payloads");
+            if (attack) check(DroneModules.remove(stack, DroneModules.SMOKE).is(ModItems.SMOKE.get()), "Smoke removal");
             check(ModItems.SIGNAL_MODULE_MK1.get().canInstallOn(stack), "Unexpected prerequisite");
         }
+        var origin = new BlockPos(8, 100, 8);
+        for (int wall : new int[]{100, 0, -1}) {
+            var cloud = new SmokeClouds(origin);
+            while (!cloud.fill(p -> wall < 0 ? p.distSqr(origin) <= 1 : p.getX() <= 8 + wall)) {}
+            check(cloud.cells().size() == (wall < 0 ? 7 : 14137), "Wrong volume");
+            var buf = io.netty.buffer.Unpooled.buffer();
+            try {
+                var packet = new SmokePayload(cloud.cells(), 300);
+                SmokePayload.STREAM_CODEC.encode(buf, packet);
+                check(packet.equals(SmokePayload.STREAM_CODEC.decode(buf)), "Smoke packet round trip");
+            } finally {
+                buf.release();
+            }
+            if (wall == 0) check(cloud.cells().stream().allMatch(p -> p.getX() <= 8), "Smoke crossed wall");
+            if (wall == 100) check(cloud.cells().stream().allMatch(p -> p.distSqr(origin) <= 225), "Wrong radius");
+        }
+        level.setChunkForced(0, 0, true);
+        level.getChunkSource().tick(() -> true, false);
+        long deadline = System.nanoTime() + 15_000_000_000L;
+        event.getServer().managedBlock(() -> level.isPositionEntityTicking(origin) || System.nanoTime() > deadline);
+        check(level.isPositionEntityTicking(origin), "Test chunk not ticking");
+        var drone = ModEntities.ATTACK_DRONE.get().create(level, EntitySpawnReason.COMMAND);
+        drone.setBattery(new ItemStack(ModItems.COPPER_BATTERY.get()));
+        var center = new net.minecraft.world.phys.Vec3(8.5, 100.5, 8.5);
+        for (int distance : new int[]{1, 6, -5, 10, 11, 3, 4}) {
+            boolean heavy = distance == 3 || distance == 4;
+            drone.setModules(heavy ? DroneModules.HIGH_EXPLOSIVE : 0);
+            var target = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+            target.setHealth(200);
+            target.setPos(distance >= 10 ? center.add(0, distance, 0) : center.add(distance, 0, 0));
+            check(level.addFreshEntity(target) && level.getEntity(target.getId()) == target, "Target not loaded at " + distance);
+            var hit = origin.above();
+            var hard = distance == 3 ? Blocks.OBSIDIAN : Blocks.NETHERITE_BLOCK;
+            if (heavy) {
+                level.setBlockAndUpdate(hit, hard.defaultBlockState());
+                level.setBlockAndUpdate(hit.above(), hard.defaultBlockState());
+            }
+            if (distance == -5) {
+                for (var pos : BlockPos.betweenClosed(origin.offset(-2,-1,-1), origin.offset(-2,2,1)))
+                    level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            }
+            DroneImpact.apply(level, drone, center, heavy ? hit : null);
+            int damage = switch (distance) { case 1 -> 15; case 6 -> 30; case 3 -> 80; default -> 0; };
+            check(target.getHealth() == 200 - damage, "Unexpected health at " + distance + " = " + target.getHealth());
+            check(target.hasEffect(DroneEffects.FRAGMENT) == (!heavy && distance <= 10), "Fragment range");
+            check(target.hasEffect(DroneEffects.SUPPRESSED) == (!heavy && distance <= 6), "Suppression range");
+            if (heavy) {
+                check(level.getBlockState(hit).isAir() && level.getBlockState(hit.above()).is(hard), "Direct block");
+                level.removeBlock(hit.above(), false);
+            }
+            if (distance == 10) {
+                for (int tick = 1; tick <= 60; tick++) {
+                    target.baseTick();
+                    check(target.getHealth() == 200 - tick / 20, "Fragment tick " + tick);
+                }
+            }
+            target.discard();
+        }
+        for (boolean witch : new boolean[]{false, true}) {
+            var owner = (witch ? EntityTypes.WITCH : EntityTypes.SKELETON).create(level, EntitySpawnReason.COMMAND);
+            owner.setPos(center);
+            level.addFreshEntity(owner);
+            owner.addEffect(new net.minecraft.world.effect.MobEffectInstance(DroneEffects.SUPPRESSED, 60));
+            var shot = (witch ? EntityTypes.SPLASH_POTION : EntityTypes.ARROW).create(level, EntitySpawnReason.COMMAND);
+            shot.setPos(center);
+            shot.setOwner(owner);
+            shot.shoot(1, 0, 0, 1, 0);
+            level.addFreshEntity(shot);
+            check(Math.abs(shot.getDeltaMovement().z) > 0.7, "Suppression failed " + witch);
+            shot.discard();
+            owner.discard();
+        }
+        level.setChunkForced(0, 0, false);
+        System.out.println("Verified impact, cover and smoke volume");
         System.out.println("Verified drone inventory and module round trips");
     }
 }
