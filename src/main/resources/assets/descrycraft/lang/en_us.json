@@ -25,7 +25,7 @@
   "item.descrycraft.signal_module_mk1.desc": "Adds 32 blocks of link range, so the drone can be flown farther out",
   "item.descrycraft.signal_module_mk2.desc": "A further 32 blocks on top of the first tier; both tiers together give 64",
   "item.descrycraft.speed_module.desc": "Increases cruise speed by at least 20%.",
-  "tooltip.descrycraft.attack_role": "Attack · Airburst by default. Fit high explosive or smoke. No recon.",
+  "tooltip.descrycraft.attack_role": "Attack · Airburst by default. Hold in main hand and press %s to change payload. No recon.",
   "tooltip.descrycraft.role_conflict": "Recon drones only",
   "item.descrycraft.copper_battery.desc": "Fits the drone with 25% charge, about 12.5 minutes of flight",
   "item.descrycraft.graphite_electrode.desc": "Half of a graphite battery; the pack's recipe needs two",
@@ -180,5 +180,14 @@
   "effect.descrycraft.suppressed": "Suppression",
   "hud.descrycraft.air": "AIRBURST",
   "hud.descrycraft.he": "HE",
-  "hud.descrycraft.smoke": "SMOKE"
+  "hud.descrycraft.smoke": "SMOKE",
+  "key.descrycraft.fit": "Open payload wheel",
+  "fit.descrycraft.title": "SELECT PAYLOAD",
+  "fit.descrycraft.current": "Fitted",
+  "fit.descrycraft.start": "Fit · 10s",
+  "fit.descrycraft.missing": "Missing",
+  "fit.descrycraft.progress": "Fitting %s · %ss",
+  "fit.descrycraft.hint": "Scroll to select  ·  Left click to fit  ·  Right click to cancel",
+  "fit.descrycraft.done": "Payload fitted",
+  "fit.descrycraft.cancel": "Fitting cancelled. No items used."
 }

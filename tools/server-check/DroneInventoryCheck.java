@@ -14,6 +14,10 @@ import dev.descrycraft.descrycraft.entity.DroneImpact;
 import dev.descrycraft.descrycraft.registry.DroneEffects;
 import dev.descrycraft.descrycraft.server.SmokeClouds;
 import dev.descrycraft.descrycraft.network.SmokePayload;
+import dev.descrycraft.descrycraft.network.FitRequest;
+import dev.descrycraft.descrycraft.server.DroneFitting;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -29,6 +33,49 @@ public final class DroneInventoryCheck {
     @SubscribeEvent
     public static void verify(ServerStartedEvent event) {
         var level = event.getServer().overworld();
+        var player = FakePlayerFactory.getMinecraft(level);
+        var inv = player.getInventory();
+        inv.clearContent();
+        inv.setSelectedSlot(0);
+        player.getAbilities().instabuild = false;
+        var hull = DroneModules.droneStack(DroneModules.HIGH_EXPLOSIVE | DroneModules.SPEED, true);
+        DroneModules.setOff(hull, DroneModules.SPEED);
+        inv.setItem(0, hull);
+        inv.setItem(1, new ItemStack(ModItems.SMOKE.get(), 2));
+        var request = new FitRequest(0, DroneModules.SMOKE);
+        var fittingTick = new PlayerTickEvent.Post(player);
+        DroneFitting.start(player, request);
+        inv.setSelectedSlot(2);
+        player.tickCount++;
+        DroneFitting.tick(fittingTick);
+        inv.setSelectedSlot(0);
+        player.tickCount += 200;
+        DroneFitting.tick(fittingTick);
+        check(inv.getItem(1).getCount() == 2 && inv.getItem(0) == hull, "Fitting survived hand change");
+        DroneFitting.start(player, request);
+        for (int n = 1; n <= 199; ++n) {
+            player.tickCount++;
+            DroneFitting.tick(fittingTick);
+        }
+        check(inv.getItem(1).getCount() == 2 && inv.getItem(0) == hull, "Fitting completed early");
+        player.tickCount++;
+        DroneFitting.tick(fittingTick);
+        check(DroneModules.activeOf(inv.getItem(0)) == DroneModules.SMOKE
+                && DroneModules.offOf(inv.getItem(0)) == DroneModules.SPEED
+                && inv.getItem(1).getCount() == 1 && inv.countItem(ModItems.HIGH_EXPLOSIVE.get()) == 1,
+                "Fitting lost or duplicated an item");
+        DroneFitting.start(player, new FitRequest(0, 0));
+        player.tickCount += 200;
+        DroneFitting.tick(fittingTick);
+        check(DroneModules.of(inv.getItem(0)) == DroneModules.SPEED && inv.countItem(ModItems.SMOKE.get()) == 2,
+                "Return to default failed");
+        DroneFitting.start(player, request);
+        inv.setItem(1, ItemStack.EMPTY);
+        player.tickCount += 200;
+        DroneFitting.tick(fittingTick);
+        check(DroneModules.of(inv.getItem(0)) == DroneModules.SPEED, "Missing item installed");
+        inv.clearContent();
+        System.out.println("Verified 200-tick fitting and cancellation");
         var legacy = new ItemStack(ModItems.RECON_DRONE.get());
         legacy.set(ModDataComponents.DRONE_MODULES.get(), 3 | DroneModules.FOLLOW);
         check(DroneModules.attackHull(legacy) && DroneModules.of(legacy) == DroneModules.FOLLOW,

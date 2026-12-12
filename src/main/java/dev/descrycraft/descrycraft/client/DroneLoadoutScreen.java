@@ -968,7 +968,7 @@ public class DroneLoadoutScreen extends Screen {
      * <p>顶点绕向必须是左上 → 左下 → 右下 → 右上（和原版 {@code ColoredRectangleRenderState}
      * 一致）：GUI 管线默认开背面剔除，绕反了整批四边形会被剔掉，表现就是线/块全看不见。
      */
-    private static final class QuadBatch implements GuiElementRenderState {
+    static final class QuadBatch implements GuiElementRenderState {
         private final Matrix3x2f pose;
         @Nullable
         private final ScreenRectangle scissor;

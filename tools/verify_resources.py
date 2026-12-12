@@ -18,8 +18,23 @@ def main():
     assert items, "No registered items found"
     for name in sorted(items):
         definition = json.loads((ASSETS / "items" / f"{name}.json").read_text())
-        assert definition["model"]["type"] == "minecraft:model", name
-        model = definition["model"]["model"]
+        display = definition["model"]
+        if name in ("attack_drone", "recon_drone"):
+            assert display["type"] == "minecraft:select"
+            assert display["property"] == "minecraft:display_context"
+            case, = display["cases"]
+            assert set(case["when"]) == {
+                f"{view}person_{hand}hand" for view in ("first", "third") for hand in ("left", "right")
+            }
+            assert case["model"] == {
+                "type": "minecraft:special", "base": "descrycraft:item/held_drone",
+                "model": {"type": "descrycraft:held_drone"},
+            }
+            held = json.loads((ASSETS / "models/item/held_drone.json").read_text())
+            assert {"firstperson_righthand", "thirdperson_righthand"} <= held["display"].keys()
+            display = display["fallback"]
+        assert display["type"] == "minecraft:model", name
+        model = display["model"]
         assert model == f"descrycraft:item/{name}", name
         assert (ASSETS / "models/item" / f"{name}.json").is_file(), name
 

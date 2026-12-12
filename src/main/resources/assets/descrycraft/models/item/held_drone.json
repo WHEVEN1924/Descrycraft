@@ -1,0 +1,15 @@
+{
+  "textures": { "particle": "descrycraft:item/recon_drone" },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [23, -28, -7],
+      "translation": [-2.5, 3, -1.5],
+      "scale": [0.57, 0.57, 0.57]
+    },
+    "thirdperson_righthand": {
+      "rotation": [80, 0, 0],
+      "translation": [0, 3, 1],
+      "scale": [0.68, 0.68, 0.68]
+    }
+  }
+}

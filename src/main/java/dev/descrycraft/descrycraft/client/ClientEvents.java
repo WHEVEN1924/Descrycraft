@@ -152,6 +152,7 @@ public final class ClientEvents {
         // 机体归服务端冻结），顺序上谁先谁后不影响结果，但把触发点放在前面读着更顺。
         DroneShake.tick();
         DroneController.tick();
+        FittingAnimation.tick();
         DroneHud.sampleFlight();
         // 旋翼声放在最后：它只读无人机当前的状态，谁先谁后都不影响这一帧的结果。
         DroneSounds.tick();
@@ -281,6 +282,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         DroneHud.render(event.getGuiGraphics());
+        FittingAnimation.hud(event.getGuiGraphics());
         // 顺序有意：面罩先铺，标记后压。这样预警的红边框落在面罩的青色边框之上，
         // 而箱子标记不会被仪表盘盖住 —— 两者在操控时是同时存在的。
         DroneMarkerOverlay.render(event.getGuiGraphics());
@@ -317,6 +319,11 @@ public final class ClientEvents {
      */
     @SubscribeEvent
     public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (FittingAnimation.active()) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            return;
+        }
         if (!DroneController.isLinked()) {
             return;
         }

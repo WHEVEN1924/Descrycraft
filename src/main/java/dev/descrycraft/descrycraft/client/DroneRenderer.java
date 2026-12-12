@@ -132,7 +132,7 @@ public class DroneRenderer extends EntityRenderer<ReconDroneEntity, DroneRenderS
     }
 
     /** Submits each group's quads under its own rig transform, snapshotting the pose per group. */
-    private static void drawParts(PoseStack poseStack, SubmitNodeCollector collector,
+    static void drawParts(PoseStack poseStack, SubmitNodeCollector collector,
                                   Map<String, QuadCollection> parts, RenderType type,
                                   int light, int overlay, Map<String, Matrix4f> rig) {
         for (var entry : parts.entrySet()) {

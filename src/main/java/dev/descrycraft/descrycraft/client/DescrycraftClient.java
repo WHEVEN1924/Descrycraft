@@ -4,6 +4,7 @@ import dev.descrycraft.descrycraft.Descrycraft;
 import dev.descrycraft.descrycraft.network.DroneAlertPayload;
 import dev.descrycraft.descrycraft.network.DroneLinkPayload;
 import dev.descrycraft.descrycraft.network.ModNetwork;
+import dev.descrycraft.descrycraft.network.FitProgress;
 import dev.descrycraft.descrycraft.network.SmokePayload;
 import dev.descrycraft.descrycraft.network.DroneScanPayload;
 import dev.descrycraft.descrycraft.registry.ModEntities;
@@ -30,6 +31,7 @@ public final class DescrycraftClient {
         modBus.addListener(DescrycraftClient::registerRenderers);
         modBus.addListener(DescrycraftClient::registerReloadListeners);
         modBus.addListener(DescrycraftClient::registerKeys);
+        modBus.addListener(HeldDroneModel::register);
         modBus.addListener(DescrycraftClient::registerScreens);
         modBus.addListener(DescrycraftClient::registerPipelines);
         modBus.addListener(DescrycraftClient::registerPayloads);
@@ -109,6 +111,7 @@ public final class DescrycraftClient {
         event.registerCategory(KeyMappings.CATEGORY);
         event.register(KeyMappings.LINK);
         event.register(KeyMappings.GIMBAL);
+        event.register(KeyMappings.FIT);
         event.register(KeyMappings.THROW);
         event.register(KeyMappings.RECALL);
         event.register(KeyMappings.ROLL);
@@ -122,6 +125,7 @@ public final class DescrycraftClient {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar(ModNetwork.VERSION)
+                .playToClient(FitProgress.TYPE, FitProgress.STREAM_CODEC, FittingAnimation::receive)
                 .playToClient(SmokePayload.TYPE, SmokePayload.STREAM_CODEC, SmokeView::receive)
                 .playToClient(
                         DroneLinkPayload.TYPE,

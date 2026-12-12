@@ -25,7 +25,7 @@
   "item.descrycraft.signal_module_mk1.desc": "装载后链路距离 +32 格，无人机可以飞得更远",
   "item.descrycraft.signal_module_mk2.desc": "在信号模块 I 的基础上再加 32 格，两级都装即 +64 格",
   "item.descrycraft.speed_module.desc": "巡航速度至少提升 20%",
-  "tooltip.descrycraft.attack_role": "自爆型 · 默认空爆，可改装高爆或烟雾，无侦查功能",
+  "tooltip.descrycraft.attack_role": "自爆型 · 默认空爆，主手持有时按 %s 换装弹头，无侦查功能",
   "tooltip.descrycraft.role_conflict": "仅适用于侦查无人机",
   "item.descrycraft.copper_battery.desc": "装上后为无人机提供 25% 电量，约 12.5 分钟",
   "item.descrycraft.graphite_electrode.desc": "石墨电池的合成材料，一块电池要两块电极",
@@ -180,5 +180,14 @@
   "effect.descrycraft.suppressed": "压制",
   "hud.descrycraft.air": "空爆",
   "hud.descrycraft.he": "高爆",
-  "hud.descrycraft.smoke": "烟雾"
+  "hud.descrycraft.smoke": "烟雾",
+  "key.descrycraft.fit": "打开弹头轮盘",
+  "fit.descrycraft.title": "弹头换装",
+  "fit.descrycraft.current": "已装配",
+  "fit.descrycraft.start": "换装 10 秒",
+  "fit.descrycraft.missing": "缺少弹头",
+  "fit.descrycraft.progress": "换装 %s · %s 秒",
+  "fit.descrycraft.hint": "滚轮选择  ·  左键确认  ·  右键取消",
+  "fit.descrycraft.done": "弹头换装完成",
+  "fit.descrycraft.cancel": "换装中断，未消耗弹头"
 }
