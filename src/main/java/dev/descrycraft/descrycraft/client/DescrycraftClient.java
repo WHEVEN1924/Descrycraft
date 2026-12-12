@@ -82,6 +82,7 @@ public final class DescrycraftClient {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.RECON_DRONE.get(), DroneRenderer::new);
+        event.registerEntityRenderer(ModEntities.ATTACK_DRONE.get(), DroneRenderer::new);
     }
 
     private static void registerPipelines(RegisterRenderPipelinesEvent event) {
@@ -105,6 +106,7 @@ public final class DescrycraftClient {
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(KeyMappings.CATEGORY);
         event.register(KeyMappings.LINK);
+        event.register(KeyMappings.GIMBAL);
         event.register(KeyMappings.THROW);
         event.register(KeyMappings.RECALL);
         event.register(KeyMappings.ROLL);

@@ -102,14 +102,7 @@ public class ReconDroneEntity extends Entity {
      * booster bits present - see {@link #linkRange()}.
      */
     public static double SIGNAL_RANGE_PER_TIER = 32.0D;
-    /**
-     * Vanilla sprinting speed, in blocks per tick.
-     *
-     * <p>5.612 blocks a second is the standard figure for a sprinting player on flat ground,
-     * divided by twenty ticks. It is the yardstick for the speed module rather than a multiplier on
-     * {@link #FLIGHT_SPEED}, because "1.5x a running player" is an absolute target: retuning the
-     * base cruise speed should not drag the module's ceiling along with it.
-     */
+    /** Reference floor for the speed plugin, measured in blocks per tick. */
     public static final double PLAYER_SPRINT_SPEED = 5.612D / 20.0D;
     /** Multiple of {@link #PLAYER_SPRINT_SPEED} that the speed module unlocks. */
     public static double SPEED_MODULE_MULTIPLIER = 1.5D;
@@ -285,21 +278,9 @@ public class ReconDroneEntity extends Entity {
     public static double FOLLOW_DISTANCE = 4.0D;
     /** 相对玩家的高度（格）。天花板低时会自动压低，见 {@link #FOLLOW_CLEARANCE}。 */
     public static double FOLLOW_HEIGHT = 4.0D;
-    /**
-     * 速度控制器的增益：离目标点每远一格，速度加多少。
-     *
-     * <p>这是跟随能不能跟上的关键。恒定速度是不行的 —— 无人机的手动飞行上限 0.24 格/刻
-     * 比玩家疾跑的约 0.28 还慢，匀速跟随必然被甩掉。改成距离驱动之后，靠近时慢悠悠地飘，
-     * 被拉开就加速追。
-     */
+    /** Auto-follow closes larger gaps faster and settles when near the owner. */
     public static double FOLLOW_GAIN = 0.08D;
-    /**
-     * 跟随的最高速度（格/刻）。
-     *
-     * <p>必须高于 {@link #FLIGHT_SPEED}(0.24)，否则跟不上疾跑的玩家。0.55 约合 11 m/s，
-     * 能追上疾跑，但仍远低于 {@link #CHARGE_SPEED}(1.45)。这是平衡上的让步，不过跟随是
-     * 自动的，玩家拿不到"免费加速"。
-     */
+    /** Independent of manual flight. */
     public static double FOLLOW_MAX_SPEED = 0.55D;
     /** 速度每刻朝目标值收敛的比例，0~1。跟随手感的主要旋钮。 */
     public static double FOLLOW_ACCEL = 0.25D;
@@ -346,8 +327,8 @@ public class ReconDroneEntity extends Entity {
     /** 足迹点之间的最小间距。站着不动时不追加，否则缓冲会被同一个位置填满。 */
     private static final double FOLLOW_TRAIL_STEP = 0.35D;
 
-    /** Blocks per tick while piloted. Kept deliberately slow so the drone reads as a scout. */
-    public static double FLIGHT_SPEED = 0.24D;
+    /** Base manual cruise speed in blocks per tick. */
+    public static double FLIGHT_SPEED = 0.45D;
     /** How far the drone can reach when the pilot right clicks. */
     public static double INTERACT_RANGE = 5.0D;
     /** Hard cap on how far the server accepts a single client reported move. */
@@ -514,7 +495,9 @@ public class ReconDroneEntity extends Entity {
     private static final EntityDataAccessor<Float> DATA_HEALTH =
             SynchedEntityData.defineId(ReconDroneEntity.class, EntityDataSerializers.FLOAT);
 
-    /** Loadout bit mask, mirrored from the drone item so every client can render and read it. */
+    /** Old saves used a single entity type for both hulls. */
+    private static final EntityDataAccessor<Boolean> DATA_LEGACY_HULL =
+            SynchedEntityData.defineId(ReconDroneEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_MODULES =
             SynchedEntityData.defineId(ReconDroneEntity.class, EntityDataSerializers.INT);
 
@@ -838,6 +821,7 @@ public class ReconDroneEntity extends Entity {
         builder.define(DATA_PILOT_ID, -1);
         builder.define(DATA_MARKS, 0);
         builder.define(DATA_HEALTH, MAX_HEALTH);
+        builder.define(DATA_LEGACY_HULL, false);
         builder.define(DATA_MODULES, 0);
         builder.define(DATA_MODULES_OFF, 0);
         builder.define(DATA_CHARGING, false);
@@ -860,7 +844,10 @@ public class ReconDroneEntity extends Entity {
         // A damaged airframe stays damaged across a reload.
         this.setHealth(input.getFloatOr("Health", MAX_HEALTH));
         // And it keeps whatever was bolted to it.
-        this.setModules(input.getIntOr("Modules", 0));
+        int saved = input.getIntOr("Modules", 0);
+        this.entityData.set(DATA_LEGACY_HULL, input.getBooleanOr("LegacyAttackHull",
+                DroneModules.has(saved, DroneModules.LEGACY_ATTACK)));
+        this.setModules(saved);
         this.setModulesOff(input.getIntOr("ModulesOff", 0));
         // The pack, with however much charge was left in it.
         input.read("Battery", ItemStack.CODEC).ifPresent(this::setBattery);
@@ -873,6 +860,7 @@ public class ReconDroneEntity extends Entity {
         output.storeNullable("Owner", UUIDUtil.CODEC, this.getOwnerUUID());
         output.putBoolean("Thrown", this.thrown);
         output.putFloat("Health", this.getHealth());
+        output.putBoolean("LegacyAttackHull", this.entityData.get(DATA_LEGACY_HULL));
         output.putInt("Modules", this.getModules());
         output.putInt("ModulesOff", this.getModulesOff());
         ItemStack battery = this.getBattery();
@@ -954,9 +942,9 @@ public class ReconDroneEntity extends Entity {
         this.entityData.set(DATA_MODULES, mask & DroneModules.ALL);
     }
 
-    /** The fitted board defines the hull even when switched off or unpowered. */
+    /** Old deployed entities retain their original type until picked up. */
     public boolean isAttackDrone() {
-        return DroneModules.has(getModules(), DroneModules.ATTACK);
+        return getType() == ModEntities.ATTACK_DRONE.get() || entityData.get(DATA_LEGACY_HULL);
     }
 
     public boolean hasModule(int flag) {
@@ -968,7 +956,7 @@ public class ReconDroneEntity extends Entity {
         }
         // 装了不等于在跑：改装界面上关掉的模块仍然算"已装"（工作台据此拒绝重复安装），
         // 但游戏逻辑一律按"已装且未关"来判，所以整个模组只有这一处需要合并两个掩码。
-        return DroneModules.has(DroneModules.running(getModules(), getModulesOff()), flag);
+        return DroneModules.has(DroneModules.running(getModules(), getModulesOff(), isAttackDrone()), flag);
     }
 
     /** {@return the fitted modules currently switched off} */
@@ -1040,26 +1028,16 @@ public class ReconDroneEntity extends Entity {
         return centre.distanceToSqr(clamped) >= centre.distanceToSqr(from) ? clamped : null;
     }
 
-    /**
-     * {@return the distance at which this airframe's picture starts to break up}
-     *
-     * <p>Scaled with the leash rather than held at the base figure, so a signal booster moves the
-     * clean window out along with the range it buys: a bare drone is clean to 75% of 64, a fully
-     * boosted one to 75% of 128. Keeping {@link #STATIC_ONSET} fixed instead leaves a boosted
-     * drone with a clean picture for most of a much longer line, and the degradation collapses
-     * into a slow crawl at the far end - which is not what a longer leash should feel like.
-     *
-     * <p>The ratio is read from the two configured values rather than hardcoded, so retuning
-     * either one still moves the onset with it. It also lands exactly on
-     * {@code linkRange() * 0.75}, which is where the HUD's range readout turns amber - the picture
-     * and the warning light still come on together, on every airframe.
-     */
+    /** The gimbal restores the full configured clear-video window on recon drones. */
     public double staticOnset() {
         if (LINK_RANGE <= 0.0D) {
             return STATIC_ONSET;
         }
         double onset = this.linkRange() * (STATIC_ONSET / LINK_RANGE);
-        return isAttackDrone() ? Math.min(onset, this.linkRange() * 0.125D) : onset;
+        if (isAttackDrone()) {
+            return Math.min(onset, linkRange() * 0.125D);
+        }
+        return hasModule(DroneModules.GIMBAL) ? onset : Math.min(onset, linkRange() * 0.50D);
     }
 
     /**
@@ -1073,14 +1051,12 @@ public class ReconDroneEntity extends Entity {
         return LINK_RANGE + 2.0D * SIGNAL_RANGE_PER_TIER;
     }
 
-    /**
-     * {@return this airframe's cruise ceiling, in blocks per tick}
-     *
-     * <p>The governor module replaces the ceiling rather than scaling it; see
-     * {@link #SPEED_MODULE_SPEED} for why.
-     */
+    /** Manual cruise in blocks per tick. A fitted speed board always raises the ceiling. */
     public double flightSpeed() {
-        double base = this.hasModule(DroneModules.SPEED) ? SPEED_MODULE_SPEED : FLIGHT_SPEED;
+        double base = Math.max(0.45D, FLIGHT_SPEED);
+        if (this.hasModule(DroneModules.SPEED)) {
+            base = Math.max(base * 1.20D, SPEED_MODULE_SPEED);
+        }
         return isAttackDrone() ? base * 1.65D : base;
     }
 
@@ -1144,7 +1120,7 @@ public class ReconDroneEntity extends Entity {
      * a new kind of carried kit only has to be added once.
      */
     public ItemStack toStack() {
-        ItemStack stack = DroneModules.droneStack(this.getModules());
+        ItemStack stack = DroneModules.droneStack(this.getModules(), isAttackDrone());
         DroneModules.setOff(stack, this.getModulesOff());
         ReconDroneItem.setBattery(stack, this.getBattery());
         return stack;
@@ -1858,10 +1834,6 @@ public class ReconDroneEntity extends Entity {
      * <p>目标点是"玩家身后 {distance} 格、上方 {height} 格"，不是正头顶。正上方会挡住玩家
      * 抬头的视野，而且看起来不像跟随，像被吊着。
      *
-     * <p>速度不是常数，而是<b>离目标点越远越快</b>。这一点是跟随能不能成立的前提：无人机的手动
-     * 飞行上限 0.24 格/刻比玩家疾跑的约 0.28 还慢，匀速跟随必然被甩掉。改成距离驱动之后，
-     * 在玩家身边时慢悠悠地飘，被拉开就加速追。
-     *
      * <p>锚点是<b>放飞者</b>而不是驾驶员 —— 跟随的意义就是"玩家没坐在驾驶舱里的时候它也在飞"。
      */
     private void tickFollow(ServerLevel level) {
@@ -2137,7 +2109,7 @@ public class ReconDroneEntity extends Entity {
         if (this.isRecalling()) {
             return false;
         }
-        if (!this.hasModule(DroneModules.ATTACK) || !this.isPilotedBy(pilot)) {
+        if (!this.isAttackDrone() || !this.hasBattery() || !this.isPilotedBy(pilot)) {
             return false;
         }
 
@@ -2342,7 +2314,7 @@ public class ReconDroneEntity extends Entity {
         if (this.isCharging() || this.isDetonated() || this.detonating) {
             return false;
         }
-        if (!this.hasModule(DroneModules.ATTACK) || !this.isPilotedBy(pilot)) {
+        if (!this.isAttackDrone() || !this.hasBattery() || !this.isPilotedBy(pilot)) {
             return false;
         }
         this.detonate((ServerLevel) this.level(), this.position());
@@ -3074,7 +3046,8 @@ public class ReconDroneEntity extends Entity {
 
     /** Spawns a drone that flies out in front of the player, then hovers. */
     public static void throwFrom(Level level, Player player, ItemStack stack) {
-        ReconDroneEntity drone = ModEntities.RECON_DRONE.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+        ReconDroneEntity drone = (DroneModules.attackHull(stack) ? ModEntities.ATTACK_DRONE.get()
+                : ModEntities.RECON_DRONE.get()).create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         if (drone == null) {
             return;
         }

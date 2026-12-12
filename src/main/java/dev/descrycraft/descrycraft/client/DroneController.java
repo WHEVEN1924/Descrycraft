@@ -2,7 +2,6 @@ package dev.descrycraft.descrycraft.client;
 
 import dev.descrycraft.descrycraft.entity.DroneControlState;
 import dev.descrycraft.descrycraft.entity.ReconDroneEntity;
-import dev.descrycraft.descrycraft.item.DroneModules;
 import dev.descrycraft.descrycraft.network.DroneActionPayload;
 import dev.descrycraft.descrycraft.network.DroneMovePayload;
 import net.minecraft.client.KeyMapping;
@@ -47,12 +46,18 @@ public final class DroneController {
     private static double linkLoss;
     private static double impact;
     private static double previousImpact;
+    private static final DroneOptics OPTICS = new DroneOptics();
+
+    static DroneOptics optics() {
+        return OPTICS;
+    }
 
     static double effects() {
         return interference;
     }
 
     private static void resetMotion() {
+        OPTICS.reset();
         drift = Vec3.ZERO;
         previousImpact = impact = linkLoss = 0.0D;
     }
@@ -473,8 +478,8 @@ public final class DroneController {
                 drone.getX(),
                 drone.getY(),
                 drone.getZ(),
-                drone.getYRot(),
-                drone.getXRot(),
+                Mth.wrapDegrees(drone.getYRot() + OPTICS.yaw()),
+                Mth.clamp(drone.getXRot() + OPTICS.pitch(), -90.0F, 90.0F),
                 (float) rollAngle));
     }
 
@@ -501,7 +506,7 @@ public final class DroneController {
             sprintWasDown = sprint;
             return;
         }
-        if (!DroneModules.has(drone.getModules(), DroneModules.ATTACK)) {
+        if (!drone.isAttackDrone()) {
             sprintWasDown = sprint;
             return;
         }
@@ -903,8 +908,16 @@ public final class DroneController {
             lookPitch = lookDesiredPitch;
         }
 
+        double elapsed = frameSeconds();
+        boolean panning = OPTICS.update(drone, deltaYaw, deltaPitch, elapsed);
+        if (panning) {
+            // Cancel the tail of a previous mouse movement when the gimbal takes over.
+            lookDesiredYaw = lookYaw;
+            lookDesiredPitch = lookPitch;
+            deltaYaw = deltaPitch = 0.0F;
+        }
         boolean heavy = drone.isAttackDrone();
-        float gain = (float) (heavy ? 2.35D : LOOK_GAIN);
+        float gain = (float) (heavy ? 2.35D : LOOK_GAIN / OPTICS.zoom());
         if (deltaYaw != 0.0F || deltaPitch != 0.0F) {
             lookDesiredYaw = Mth.wrapDegrees(lookDesiredYaw + deltaYaw * gain);
             lookDesiredPitch = Mth.clamp(lookDesiredPitch + deltaPitch * gain,
@@ -913,7 +926,7 @@ public final class DroneController {
 
         // High angular gain with a slow response makes an overcorrection persist after release.
         double tau = heavy ? 0.19D : LOOK_TAU;
-        double k = 1.0D - Math.exp(-frameSeconds() / (tau + 0.16D * linkLoss * linkLoss));
+        double k = 1.0D - Math.exp(-elapsed / (tau + 0.16D * linkLoss * linkLoss));
         lookYaw = Mth.wrapDegrees(lookYaw + (float) (Mth.wrapDegrees(lookDesiredYaw - lookYaw) * k));
         lookPitch += (float) ((lookDesiredPitch - lookPitch) * k);
 
@@ -1255,7 +1268,7 @@ public final class DroneController {
         // 滚筒冲刺是唯一的例外：上限乘上 speedCapMultiplier()（冲刺时 1.15，平时 1.0）。
         // 乘在这里而不是改巡航上限，是为了让"最高速"这个事实仍然只有一个来源——
         // flightSpeed()；冲刺只是它的一个倍数。
-        double cap = cruise * speedCapMultiplier(drone);
+        double cap = Math.min(cruise * speedCapMultiplier(drone), ReconDroneEntity.MAX_STEP * 0.99D);
         double speed = drift.length();
         if (speed > cap) {
             drift = drift.scale(cap / speed);

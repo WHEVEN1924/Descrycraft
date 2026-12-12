@@ -5,7 +5,7 @@ import dev.descrycraft.descrycraft.Descrycraft;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -53,15 +53,15 @@ public final class ModDataComponents {
     /**
      * The battery currently seated in a drone, empty for none.
      *
-     * <p>An {@code ItemStack} rather than a charge number plus a type tag, because the stack
+     * <p>The immutable template stores the original battery components. The stack
      * already knows both - which battery it is and how much is left in it - and removing it has to
      * hand the player back exactly what went in.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStack>> DRONE_BATTERY =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStackTemplate>> DRONE_BATTERY =
             DATA_COMPONENTS.register("drone_battery",
-                    () -> DataComponentType.<ItemStack>builder()
-                            .persistent(ItemStack.OPTIONAL_CODEC)
-                            .networkSynchronized(ItemStack.OPTIONAL_STREAM_CODEC)
+                    () -> DataComponentType.<ItemStackTemplate>builder()
+                            .persistent(ItemStackTemplate.CODEC)
+                            .networkSynchronized(ItemStackTemplate.STREAM_CODEC)
                             .build());
 
     /**

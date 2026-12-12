@@ -1,23 +1,34 @@
 import dev.descrycraft.descrycraft.item.DroneModules;
 
-/** Check both installation orders and every possible legacy loadout, including disabled boards. */
+/** Every possible legacy mask, enabled subset and hull. No Minecraft runtime required. */
 public final class DroneRoleCheck {
     public static void main(String[] args) {
         for (int flag : DroneModules.FLAGS) {
             boolean recon = DroneModules.has(flag, DroneModules.RECON_ONLY);
-            if (DroneModules.incompatible(flag, DroneModules.ATTACK) != recon
-                    || DroneModules.incompatible(DroneModules.ATTACK, flag) != recon) {
-                throw new AssertionError("Incorrect conflict for " + flag);
+            if (!DroneModules.supports(false, flag) || DroneModules.supports(true, flag) == recon) {
+                throw new AssertionError("Wrong hull for " + flag);
             }
         }
-        for (int mask = 0; mask <= DroneModules.ALL; mask++) {
-            for (int off = 0; off <= DroneModules.ALL; off++) {
-                int result = DroneModules.running(mask, off);
-                int excluded = (mask & DroneModules.ATTACK) != 0 ? DroneModules.RECON_ONLY : 0;
-                if (result != (mask & ~off & ~excluded)) {
-                    throw new AssertionError("Unexpected active set for " + mask + "/" + off);
+        for (boolean attack : new boolean[] {false, true}) {
+            if (DroneModules.supports(attack, 1) || DroneModules.supports(attack, 2)
+                    || DroneModules.supports(attack, DroneModules.SPEED | DroneModules.FOLLOW)) {
+                throw new AssertionError("Accepted retired or composite flag");
+            }
+            for (int mask = 0; mask < 1024; mask++) {
+                for (int off = 0; off < 1024; off++) {
+                    int result = DroneModules.running(mask, off, attack);
+                    int allowed = attack ? 4 | 8 | 16 | 256 : 1020;
+                    if (result != (mask & ~off & allowed)) {
+                        throw new AssertionError("Unexpected active set for " + mask + "/" + off);
+                    }
                 }
             }
+        }
+        int first = DroneModules.SIGNAL_MK1;
+        int second = DroneModules.SIGNAL_MK2;
+        if (DroneModules.canRemove(first | second, first) || !DroneModules.canRemove(first, first)
+                || DroneModules.canRemove(0, first) || !DroneModules.canRemove(first | second, second)) {
+            throw new AssertionError("Invalid removal order");
         }
         System.out.println("Drone role checks passed");
     }

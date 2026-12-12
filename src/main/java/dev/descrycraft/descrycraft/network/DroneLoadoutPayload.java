@@ -17,9 +17,10 @@ import net.minecraft.resources.Identifier;
  *
  * @param offHand whether the drone being configured is in the off hand
  * @param flag    the single module bit being flipped
+ * @param remove  detach this board instead of toggling it
  * @param enabled the state the player is asking for
  */
-public record DroneLoadoutPayload(boolean offHand, int flag, boolean enabled)
+public record DroneLoadoutPayload(boolean offHand, int flag, boolean enabled, boolean remove)
         implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<DroneLoadoutPayload> TYPE =
@@ -31,6 +32,7 @@ public record DroneLoadoutPayload(boolean offHand, int flag, boolean enabled)
                     ByteBufCodecs.BOOL, DroneLoadoutPayload::offHand,
                     ByteBufCodecs.VAR_INT, DroneLoadoutPayload::flag,
                     ByteBufCodecs.BOOL, DroneLoadoutPayload::enabled,
+                    ByteBufCodecs.BOOL, DroneLoadoutPayload::remove,
                     DroneLoadoutPayload::new);
 
     @Override

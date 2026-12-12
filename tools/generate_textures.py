@@ -288,15 +288,16 @@ def disc(canvas: Canvas, cx: int, cy: int, radius: int):
                 canvas.set(cx + xx, cy + yy, BLADE_DARK if dist > radius - 1.2 else BLADE)
 
 
-def build_item_icon() -> Canvas:
+def build_item_icon(attack: bool = False) -> Canvas:
     canvas = Canvas(32, 32)
 
+    accent = CORE_HOT if attack else CYAN
     corners = [(6, 6), (25, 6), (6, 25), (25, 25)]
     for cx, cy in corners:
         disc(canvas, cx, cy, 4)
         canvas.set(cx, cy, DARK3)
-        canvas.set(cx - 1, cy - 1, CYAN)
-        canvas.set(cx + 1, cy + 1, CYAN)
+        canvas.set(cx - 1, cy - 1, accent)
+        canvas.set(cx + 1, cy + 1, accent)
 
     # Diagonal arms from the hull out to each rotor.
     for cx, cy in corners:
@@ -316,13 +317,34 @@ def build_item_icon() -> Canvas:
     # Sensor eye.
     canvas.fill(13, 13, 6, 6, DARK3)
     canvas.fill(14, 14, 4, 4, GLASS)
-    canvas.fill(15, 15, 2, 2, CYAN)
-    canvas.set(14, 14, CYAN)
+    canvas.fill(15, 15, 2, 2, accent)
+    canvas.set(14, 14, accent)
 
     # Tail accents.
     canvas.set(11, 20, AMBER)
     canvas.set(20, 11, AMBER)
 
+    if attack:
+        for x in (10, 20):
+            canvas.fill(x, 12, 2, 8, CORE)
+            canvas.fill(x, 13, 1, 5, CORE_HOT)
+        canvas.fill(13, 10, 6, 2, CORE)
+        canvas.fill(14, 20, 4, 2, CORE_HOT)
+    return canvas
+
+
+def build_gimbal_icon() -> Canvas:
+    canvas = Canvas(16, 16)
+    _module_board(canvas)
+    canvas.fill(3, 4, 10, 7, STEEL)
+    canvas.fill(4, 4, 8, 6, DARK3)
+    canvas.fill(5, 3, 6, 7, GOLD)
+    canvas.fill(4, 4, 8, 5, GOLD)
+    canvas.fill(5, 4, 6, 5, DARK2)
+    canvas.fill(6, 5, 4, 3, CYAN_DEEP)
+    canvas.fill(6, 5, 2, 2, CYAN)
+    canvas.set(6, 5, LIGHT)
+    canvas.fill(7, 11, 2, 2, STEEL_DARK)
     return canvas
 
 
@@ -818,6 +840,8 @@ def main() -> None:
     build_entity_sheet(manifest, glow=True, red=True).write_png(
         os.path.join(paths.TEXTURE_DIR, "entity", "recon_drone_glow_red.png"))
 
+    write(build_item_icon(attack=True), "textures", "item", "attack_drone.png")
+    write(build_gimbal_icon(), "textures", "item", "gimbal_module.png")
     write(build_item_icon(), "textures", "item", "recon_drone.png")
     write(build_chassis_icon(), "textures", "item", "drone_chassis.png")
     write(build_propeller_icon(), "textures", "item", "drone_propeller.png")

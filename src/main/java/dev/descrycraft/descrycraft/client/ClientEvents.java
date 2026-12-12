@@ -152,6 +152,7 @@ public final class ClientEvents {
         // 机体归服务端冻结），顺序上谁先谁后不影响结果，但把触发点放在前面读着更顺。
         DroneShake.tick();
         DroneController.tick();
+        DroneHud.sampleFlight();
         // 旋翼声放在最后：它只读无人机当前的状态，谁先谁后都不影响这一帧的结果。
         DroneSounds.tick();
     }
@@ -211,6 +212,9 @@ public final class ClientEvents {
         // 随手抓最后一次会让屏幕上的标记乱跳。26.3 去掉了 usedConfiguredFov 标志，
         // 改用「事件相机就是主相机」作等价守卫——投影用的正是主视角那一档。
         if (event.getCamera() == event.getRenderer().mainCamera()) {
+            if (DroneController.isLinked()) {
+                event.setFOV(DroneController.optics().fov(event.getFOV()));
+            }
             DroneMarkerOverlay.setFov(event.getFOV());
         }
     }
@@ -231,12 +235,18 @@ public final class ClientEvents {
      */
     @SubscribeEvent
     public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
-        float roll = DroneController.cameraRoll(event.getPartialTick());
+        if (DroneController.isLinked()) {
+            DroneOptics optics = DroneController.optics();
+            event.setYaw(event.getYaw() + optics.yaw());
+            event.setPitch(Math.clamp(event.getPitch() + optics.pitch(), -90.0F, 90.0F));
+        }
+        float stability = (float) (1.0D / DroneController.optics().zoom());
+        float roll = DroneController.cameraRoll(event.getPartialTick()) * stability;
         if (roll != 0.0F) {
             event.setRoll(event.getRoll() + roll);
         }
 
-        float shakePitch = DroneShake.pitchOffset() + DroneController.cameraPitch(event.getPartialTick());
+        float shakePitch = DroneShake.pitchOffset() + DroneController.cameraPitch(event.getPartialTick()) * stability;
         float shakeYaw = DroneShake.yawOffset();
         float shakeRoll = DroneShake.rollOffset();
         if (shakePitch != 0.0F) {
@@ -323,6 +333,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
         if (DroneController.isLinked()) {
+            DroneController.optics().scroll(event.getScrollDeltaY());
             event.setCanceled(true);
         }
     }

@@ -66,6 +66,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 if (project.hasProperty('descrycraftSmokeTest')) {
+    sourceSets.main.java.srcDir("tools/server-check")
     tasks.named('runServer') {
         standardInput = System.in
     }

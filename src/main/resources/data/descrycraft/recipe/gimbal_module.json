@@ -3,16 +3,16 @@
   "category": "misc",
   "pattern": [
     " I ",
-    "RAR",
+    "RSR",
     " I "
   ],
   "key": {
     "I": "minecraft:iron_ingot",
     "R": "minecraft:redstone",
-    "A": "minecraft:amethyst_shard"
+    "S": "minecraft:spyglass"
   },
   "result": {
-    "id": "descrycraft:customization_module",
+    "id": "descrycraft:gimbal_module",
     "count": 1
   }
 }

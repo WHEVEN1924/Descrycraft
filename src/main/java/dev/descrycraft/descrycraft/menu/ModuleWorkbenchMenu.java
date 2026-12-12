@@ -2,7 +2,6 @@ package dev.descrycraft.descrycraft.menu;
 
 import dev.descrycraft.descrycraft.item.DroneModuleItem;
 import dev.descrycraft.descrycraft.item.DroneModules;
-import dev.descrycraft.descrycraft.registry.ModItems;
 import dev.descrycraft.descrycraft.registry.ModMenus;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.TransientCraftingContainer;
@@ -58,7 +57,7 @@ public class ModuleWorkbenchMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(this.input, JIG_DRONE, 44, BENCH_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(ModItems.RECON_DRONE.get());
+                return DroneModules.isDrone(stack);
             }
 
             @Override
@@ -130,9 +129,9 @@ public class ModuleWorkbenchMenu extends AbstractContainerMenu {
         ItemStack drone = this.input.getItem(JIG_DRONE);
         ItemStack module = this.input.getItem(JIG_MODULE);
 
-        if (!drone.is(ModItems.RECON_DRONE.get())
+        if (!DroneModules.isDrone(drone)
                 || !(module.getItem() instanceof DroneModuleItem board)
-                || !board.canInstallOn(DroneModules.of(drone))) {
+                || !board.canInstallOn(drone)) {
             if (!this.result.getItem(0).isEmpty()) {
                 this.result.setItem(0, ItemStack.EMPTY);
             }
@@ -193,7 +192,7 @@ public class ModuleWorkbenchMenu extends AbstractContainerMenu {
 
     /** Sends a shift-clicked stack to whichever half of the jig will take it. */
     private boolean moveIntoBench(ItemStack stack) {
-        if (stack.is(ModItems.RECON_DRONE.get())) {
+        if (DroneModules.isDrone(stack)) {
             return this.moveItemStackTo(stack, SLOT_DRONE, SLOT_DRONE + 1, false);
         }
         if (stack.getItem() instanceof DroneModuleItem) {

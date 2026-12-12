@@ -89,6 +89,7 @@ def main():
     current = RUN / "world/dimensions/minecraft/overworld/data/descrycraft/settings.dat"
     write_settings(legacy, False)
     log = boot(["descrycraft doorinteract", "descrycraft doorinteract true"])
+    assert "Verified drone inventory and module round trips" in log, "Drone inventory check did not run"
     assert "Migrated legacy drone settings" in log, "Legacy migration did not run"
     assert "disabled" in log, "Legacy false setting was lost"
     assert "enabled" in log, "The new setting was not changed"

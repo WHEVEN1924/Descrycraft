@@ -2,7 +2,6 @@ package dev.descrycraft.descrycraft.network;
 
 import dev.descrycraft.descrycraft.entity.ReconDroneEntity;
 import dev.descrycraft.descrycraft.item.DroneModules;
-import dev.descrycraft.descrycraft.registry.ModItems;
 import dev.descrycraft.descrycraft.server.DroneSettings;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -14,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
@@ -58,7 +58,7 @@ public final class ModNetwork {
      * 会直接抛 "already registered"。
      */
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToServer(DroneActionPayload.TYPE, DroneActionPayload.STREAM_CODEC, ModNetwork::handleAction);
         registrar.playToServer(DroneMovePayload.TYPE, DroneMovePayload.STREAM_CODEC, ModNetwork::handleMove);
         registrar.playToServer(DroneLoadoutPayload.TYPE, DroneLoadoutPayload.STREAM_CODEC,
@@ -115,7 +115,7 @@ public final class ModNetwork {
         }
         InteractionHand hand = payload.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack stack = player.getItemInHand(hand);
-        if (!stack.is(ModItems.RECON_DRONE.get())) {
+        if (!DroneModules.isDrone(stack)) {
             return;
         }
 
@@ -125,10 +125,15 @@ public final class ModNetwork {
         if (Integer.bitCount(flag) != 1 || !DroneModules.has(installed, flag)) {
             return;
         }
-        // 客制化模块是这整个界面的门槛，关掉它界面本身也就没意义了 —— 界面上那颗开关是死的，
-        // 这里是同一个决定的另一半。
-        if (flag == DroneModules.CUSTOMIZATION
-                || (DroneModules.has(installed, DroneModules.ATTACK) && DroneModules.has(flag, DroneModules.RECON_ONLY))) {
+        if (payload.remove()) {
+            ItemStack board = DroneModules.remove(stack, flag);
+            if (!board.isEmpty()) {
+                player.getInventory().placeItemBackInInventory(board, Prediction.SERVER_ONLY);
+                player.containerMenu.broadcastChanges();
+            }
+            return;
+        }
+        if (!DroneModules.supports(DroneModules.attackHull(stack), flag)) {
             return;
         }
 
@@ -425,11 +430,11 @@ public final class ModNetwork {
         Inventory inventory = player.getInventory();
         int selected = inventory.getSelectedSlot();
         ItemStack stack = inventory.getItem(selected);
-        if (!stack.is(ModItems.RECON_DRONE.get())) {
+        if (!DroneModules.isDrone(stack)) {
             stack = ItemStack.EMPTY;
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack candidate = inventory.getItem(slot);
-                if (candidate.is(ModItems.RECON_DRONE.get())) {
+                if (DroneModules.isDrone(candidate)) {
                     stack = candidate;
                     break;
                 }
