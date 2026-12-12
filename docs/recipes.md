@@ -1,174 +1,69 @@
-# Player-facing recipes and item reference
+# Descrycraft Mix 合成手册
 
-This page groups the gameplay-facing information that was previously embedded in the main README so the project README stays concise and developer-oriented.
+[返回玩法指南](../README.md) · Minecraft Java 26.3 · Mix 1.0.0
 
-## Navigation
+每一栏对应工作台的一排，从左到右读。**·** 表示留空。每次合成得到 1 件，做第一架无人机要先做 4 次旋桨。
 
-- [README.md](../README.md)
-- [README.zh-Hans.md](../README.zh-Hans.md)
+## 机体与电池
 
-## Recon drone overview
+| 成品 | 上排 | 中排 | 下排 |
+| --- | --- | --- | --- |
+| 无人机机体 | · / 铁锭 / · | 铁锭 / 红石块 / 铁锭 | · / 铁锭 / · |
+| 无人机旋桨 | · / 铁粒 / · | · / 铁锭 / · | · / 铁粒 / · |
+| 侦查无人机 | 无人机旋桨 / · / 无人机旋桨 | · / 无人机机体 / · | 无人机旋桨 / · / 无人机旋桨 |
+| 自爆无人机 | 无人机旋桨 / 红石块 / 无人机旋桨 | · / 无人机机体 / · | 无人机旋桨 / · / 无人机旋桨 |
+| 铜电池 | 金锭 / 金锭 / 金锭 | 铜锭 / 红石粉 / 铜锭 | 铜锭 / 红石粉 / 铜锭 |
+| 石墨电极 | · / 铁块 / · | 铁块 / 钻石 / 铁块 | · / 铁块 / · |
+| 石墨电池 | 金锭 / 金锭 / 金锭 | 石墨电极 / 红石粉 / 石墨电极 | 铜锭 / 红石粉 / 铜锭 |
 
-The drone is the reference implementation of the mod: a deployable, flyable camera with a 64-block leash, remote link, module support, and optional combat functionality.
+**石墨电极用的是铁块，不是铁锭。** 一块石墨电池要两根电极。初次试飞用铜电池即可。
 
-## Controls
+## 工作台与随身设备
 
-- Right click a block — deploy the drone in front of that face
-- Right click air / G — throw the drone
-- Sneak + right click the drone — pack it back into the item
-- Sneak + right click with a battery in hand — install or remove the battery
-- V — link / unlink
-- R — recall drone
-- W A S D / Space / Shift — fly
-- C — roller (tap = full roll, hold = continuous spin)
-- Sprint while piloting and with an Attack Module — charge attack
-- X while piloting and with an Attack Module — detonate warhead
+| 成品 | 上排 | 中排 | 下排 |
+| --- | --- | --- | --- |
+| 模块装载工作台 | 铁锭 / 铁锭 / 铁锭 | 铁锭 / 红石粉 / 铁锭 | 铁锭 / 铁锭 / 铁锭 |
+| 无人机遥控器 | · / 铜锭 / · | 红石粉 / 时钟 / 红石粉 | · / 铜锭 / · |
+| 飞控眼镜 | 皮革 / 皮革 / 皮革 | 遮光玻璃 / 望远镜 / 遮光玻璃 | · / 红石粉 / · |
+| 放飞箱 | 铁锭 / · / 铁锭 | 铁锭 / 箱子 / 铁锭 | 铁锭 / 红石粉 / 铁锭 |
 
-## Commands
+## 通用配件
 
-- `/descrycraft doorinteract` — show whether pilot door interaction is enabled
-- `/descrycraft doorinteract true` — allow pilots to open doors, trapdoors, and fence gates
-- `/descrycraft doorinteract false` — disable pilot door interaction
-- `/descrycraft dimension` — print recorded/current dimension and the recall guard status
+| 成品 | 上排 | 中排 | 下排 |
+| --- | --- | --- | --- |
+| 信号模块 I | · / 铜锭 / · | 红石粉 / 紫水晶碎片 / 红石粉 | · / 铁锭 / · |
+| 信号模块 II | · / 金锭 / · | 红石粉 / 末影珍珠 / 红石粉 | · / 紫水晶碎片 / · |
+| 广播控制模块 | · / 避雷针 / · | 红石中继器 / 信号模块 II / 红石中继器 | · / 金锭 / · |
+| 速度解限模块 | · / 糖 / · | 红石粉 / 金锭 / 红石粉 | · / 铁锭 / · |
+| 喷气模块 | 铁锭 / 广播控制模块 / 铁锭 | 火焰弹 / 速度解限模块 / 火焰弹 | · / 烈焰棒 / · |
+| 跟随模块 | · / 紫水晶碎片 / · | 拴绳 / 指南针 / 拴绳 | · / 紫水晶碎片 / · |
+| 单人吊挂组件 | · / 皮革 / · | 红石粉 / 拴绳 / 红石粉 | · / 皮革 / · |
 
-## Modules
+信号模块 II 的配方不消耗 I，但安装时需要先装 I。合成广播控制模块则会用掉一块 II。喷气模块自带广播控制，不必再单独装一块广播板。
 
-The Module Workbench accepts a drone in the left slot, a board in the middle slot, and outputs the finished drone to the right slot.
+## 侦查型配件
 
-| Module | Requires | Effect |
-| --- | --- | --- |
-| Drone Customization Module | — | Required to open the fitting bay and install other modules |
-| Recon Boost Module | Customization Module | Widens the scan cone and reach; also gates the next two boards |
-| Container Marker Module | Customization + Recon Boost | Marks nearby containers on the owner's screen |
-| Alert Radar Module | Customization + Recon Boost | Warns of nearby creatures and players |
-| Signal Module I | Customization Module | Adds 32 blocks to the leash |
-| Signal Module II | Customization + Signal I | Adds another 32 blocks |
-| Governor Removal Module | Customization Module | Raises the cruise ceiling |
-| Attack Module | Customization Module | Enables charge attack and warhead detonation |
+| 成品 | 上排 | 中排 | 下排 |
+| --- | --- | --- | --- |
+| 侦查加强模块 | · / 紫水晶碎片 / · | 玻璃 / 望远镜 / 玻璃 | · / 紫水晶碎片 / · |
+| 容器标记模块 | · / 紫水晶碎片 / · | 荧石粉 / 箱子 / 荧石粉 | · / 紫水晶碎片 / · |
+| 预警雷达模块 | · / 红石粉 / · | 紫水晶碎片 / 幽匿感测体 / 紫水晶碎片 | · / 红石粉 / · |
+| 光学云台插件 | · / 铁锭 / · | 红石粉 / 望远镜 / 红石粉 | · / 铁锭 / · |
+| 高程测绘插件 | · / 金锭 / · | 红石粉 / 指南针 / 红石粉 | · / 金锭 / · |
+| 高斯泼溅模块 | · / 紫水晶碎片 / · | 红石粉 / 望远镜 / 红石粉 | · / 下界石英 / · |
 
-## Batteries
+合成高斯泼溅模块不会消耗高程测绘插件。两件都要保留，先在侦查机上启用高程测绘，再安装高斯泼溅。
 
-| Item | Charge | Flight time |
-| --- | --- | --- |
-| Copper Battery | 25% | ~12.5 minutes |
-| Graphite Electrode | — | Half of a graphite pack; recipe requires two |
-| Graphite Battery | 100% | ~50 minutes |
+## 自爆型配件
 
-Battery consumption is one charge unit per 600 ticks (30 seconds). The pack lives on the item stack, so deploying, throwing, being destroyed, and recalling all preserve the same charge.
+| 成品 | 上排 | 中排 | 下排 |
+| --- | --- | --- | --- |
+| 高爆弹头 | · / 紫水晶碎片 / · | 红石粉 / 黑曜石 / 红石粉 | · / 紫水晶碎片 / · |
+| 烟雾弹头 | · / 紫水晶碎片 / · | 红石粉 / 白色羊毛 / 红石粉 | · / 紫水晶碎片 / · |
 
-## Crafting recipes
+默认空爆不需要单独合成。高爆与烟雾只能选其一。
 
-### Module workbench
+## 旧物品回收
 
-```text
-Module workbench                   Drone chassis
- I I I     I = iron ingot           . I .     I = iron ingot
- I R I     R = redstone             I R I     R = redstone block
- I I I     . = empty                . I .     . = empty
-```
-
-### Drone propeller and recon drone
-
-```text
-Drone propeller                    Recon drone
- . N .     N = iron nugget          P . P     P = drone propeller
- I = iron ingot                     . C .     C = drone chassis
- . I .                              P . P
-```
-
-### Customization and attack modules
-
-```text
-Customization module               Attack module
- . I .     I = iron ingot           . G .     G = gunpowder
- R A R     R = redstone             I T I     I = iron ingot
- . I .     A = amethyst shard       . G .     T = tnt
-```
-
-### Recon, container, and radar boards
-
-```text
-Recon boost module                 Container marker module
- . A .     A = amethyst shard       . A .     A = amethyst shard
- G S G     G = glass                G C G     G = glowstone dust
- . A .     S = spyglass             . A .     C = chest
-```
-
-```text
-Alert radar module
- . R .     R = redstone
- A S A     A = amethyst shard
- . R .     S = sculk sensor
-```
-
-### Signal and governor modules
-
-```text
-Signal module I                    Signal module II
- . C .     C = copper ingot         . G .     G = gold ingot
- R A R     R = redstone             R E R     R = redstone
- . I .     A = amethyst shard       . A .     E = ender pearl
-           I = iron ingot                     A = amethyst shard
-```
-
-```text
-Governor removal module
- . S .     S = sugar
- R G R     R = redstone
- . I .     G = gold ingot
-           I = iron ingot
-```
-
-### Battery and graphite recipes
-
-```text
-Copper battery                     Graphite electrode
- G G G     G = gold ingot           . I .     I = iron block
- C R C     C = copper ingot         I D I     D = diamond
- C R C     R = redstone             . I .
-```
-
-```text
-Graphite battery
- G G G     G = gold ingot
- E R E     E = graphite electrode
- C R C     R = redstone
-           C = copper ingot
-```
-
-## Item effects summary
-
-### Recon drone
-- Deployable remote camera
-- Works as a scout and remote observer
-- Supports modules and battery loading
-- Can maintain a link from a distance, with signal loss as range increases
-- Can be recalled or destroyed
-
-### Recon Boost Module
-- Increases scan cone and range
-- Enables higher-value reconnaissance modules
-
-### Container Marker Module
-- Marks nearby containers such as chests, barrels, shulkers, hoppers, and ender chests
-- Helps locate valuable storage while remote-piloting
-
-### Alert Radar Module
-- Warns of nearby threatening entities and players
-- Uses owner-centered detection rather than drone-centered detection
-
-### Signal Modules
-- Extend the drone's leash beyond the base 64-block range
-- Useful for scouting farther away without losing the link
-
-### Attack Module
-- Allows a charge attack from the drone cockpit
-- Adds a one-way explosive run with server-side validation
-
-### Batteries
-- Required for the drone to be usable
-- Charge is retained on the item stack across deploy and recall transitions
-
-## Notes
-
-This page is intentionally limited to player-facing and gameplay-facing information. For technical implementation details, asset generation, tuning values, and source layout, see the main project README and the docs/ directory.
+- 旧攻击板（可回收）单独放入合成格，得到 1 个无人机机体。
+- 旧客制化板（可回收）单独放入合成格，得到 1 个无人机机体。
