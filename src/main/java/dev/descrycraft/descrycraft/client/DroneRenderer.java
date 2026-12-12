@@ -87,7 +87,8 @@ public class DroneRenderer extends EntityRenderer<ReconDroneEntity, DroneRenderS
         super.extractRenderState(entity, state, partialTick);
         state.yaw = Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
         state.pitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
-        state.bank = entity.getBank(partialTick);
+        state.bank = entity.getBank(partialTick) + entity.flightBank(partialTick);
+        state.pitch += entity.flightPitch(partialTick);
         state.roll = entity.getRoll(partialTick);
         state.hurt = entity.getHurtTime() > 0;
         // A charge has armed the warhead and a detonation is already counting down, so both show

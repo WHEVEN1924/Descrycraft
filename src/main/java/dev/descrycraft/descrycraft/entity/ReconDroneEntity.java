@@ -665,6 +665,12 @@ public class ReconDroneEntity extends Entity {
     private float bank;
     private float bankO;
     private float bankYaw;
+    @Nullable
+    private Vec3 lastFlightPosition;
+    private Vec3 lastFlightVelocity = Vec3.ZERO;
+    private float flightPitch, previousPitch;
+    private float flightBank, previousBank;
+
     /** Client side barrel roll, plus last tick's value so the renderer can interpolate. */
     private float roll;
     private float rollO;
@@ -1578,6 +1584,7 @@ public class ReconDroneEntity extends Entity {
             this.hurtTime--;
         }
         this.tickBank();
+        this.tickAttitude();
         this.rollO = this.roll;
         this.roll = this.getRoll();
     }
@@ -1602,6 +1609,38 @@ public class ReconDroneEntity extends Entity {
                 Mth.lerp(CHARGE_ECHO_CHASE, this.getX(), this.chargeTarget.x),
                 Mth.lerp(CHARGE_ECHO_CHASE, this.getY(), this.chargeTarget.y),
                 Mth.lerp(CHARGE_ECHO_CHASE, this.getZ(), this.chargeTarget.z));
+    }
+
+    public float flightPitch(float partialTick) {
+        return Mth.lerp(partialTick, previousPitch, flightPitch);
+    }
+
+    public float flightBank(float partialTick) {
+        return Mth.lerp(partialTick, previousBank, flightBank);
+    }
+
+    // Derive cosmetic attitude from observed motion on each client. Never change view or hitbox.
+    private void tickAttitude() {
+        previousPitch = flightPitch;
+        previousBank = flightBank;
+        if (!isPiloted() || isCharging() || isRecalling() || isDetonated() || !hasBattery()) {
+            lastFlightPosition = null;
+            lastFlightVelocity = Vec3.ZERO;
+            previousPitch = flightPitch = previousBank = flightBank = 0.0F;
+            return;
+        }
+        Vec3 now = position();
+        if (lastFlightPosition != null) {
+            Vec3 velocity = now.subtract(lastFlightPosition);
+            Vec3 change = velocity.subtract(lastFlightVelocity);
+            float yaw = getYRot() * Mth.DEG_TO_RAD;
+            double forward = -change.x * Mth.sin(yaw) + change.z * Mth.cos(yaw);
+            double right = -change.x * Mth.cos(yaw) - change.z * Mth.sin(yaw);
+            flightPitch += (Mth.clamp(forward * 800.0D, -16.0D, 16.0D) - flightPitch) * 0.28D;
+            flightBank += (Mth.clamp(right * 900.0D, -19.0D, 19.0D) - flightBank) * 0.28D;
+            lastFlightVelocity = velocity;
+        }
+        lastFlightPosition = now;
     }
 
     /**

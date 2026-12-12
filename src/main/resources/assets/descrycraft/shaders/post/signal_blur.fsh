@@ -4,6 +4,7 @@
 uniform sampler2D InSampler;
 layout(std140) uniform BlurConfig {
     vec4 Parameters;
+    vec4 Link;
 };
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
@@ -19,6 +20,23 @@ void main() {
             sum += texture(InSampler, clamp(uv, vec2(0.0), vec2(1.0)));
         }
         fragColor = sum / 10.0;
+        return;
+    }
+    // Final pass only. Hold the same damaged rows for two game ticks.
+    if (Link.x >= 0.12) {
+        float loss = Link.x;
+        float row = floor(texCoord.y * 78.0);
+        float seed = floor(Link.y * 0.5);
+        float noise = fract(sin(row * 12.9898 + seed * 3.31) * 43758.5453);
+        float tear = smoothstep(0.35, 0.95, loss) * step(0.84, noise);
+        vec2 uv = texCoord + vec2((noise - 0.92) * 0.72 * tear, 0.0);
+        vec2 offset = vec2(loss * loss * 0.003, 0.0);
+        vec3 color = texture(InSampler, uv).rgb;
+        color.r = texture(InSampler, uv + offset).r;
+        color.b = texture(InSampler, uv - offset).b;
+        color = mix(color, texture(InSampler, uv - offset * 5.0).rgb, tear * 0.30);
+        float fade = smoothstep(0.83, 1.0, loss) * smoothstep(0.70, 1.0, cos(Link.y * 0.24));
+        fragColor = vec4(color * (1.0 - 0.88 * fade), 1.0);
         return;
     }
     int radius = int(round(Parameters.x));

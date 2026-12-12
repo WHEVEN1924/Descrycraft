@@ -137,9 +137,30 @@ public final class DroneHud {
         return (r << 16) | (g << 8) | b;
     }
 
+    private static long dropoutStart;
+    private static double dropoutStrength;
+
+    static void beginDropout(double strength) {
+        dropoutStart = System.currentTimeMillis();
+        dropoutStrength = strength;
+    }
+
+    static void clearDropout() {
+        dropoutStrength = 0.0D;
+    }
+
     public static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!DroneController.isLinked() || minecraft.gui.hud.isHidden() || minecraft.level == null) {
+        if (minecraft.gui.hud.isHidden() || minecraft.level == null) {
+            return;
+        }
+        if (!DroneController.isLinked()) {
+            long now = System.currentTimeMillis();
+            long elapsed = now - dropoutStart;
+            if (dropoutStrength > 0.0D && elapsed >= 0 && elapsed < 320 && minecraft.gui.screen() == null) {
+                drawStatic(graphics, graphics.guiWidth(), graphics.guiHeight(),
+                        dropoutStrength * (1.0D - elapsed / 320.0D), now);
+            }
             return;
         }
         Entity entity = minecraft.level.getEntity(DroneController.getLinkedId());
@@ -170,7 +191,7 @@ public final class DroneHud {
         }
 
         double range = minecraft.player == null ? 0.0D : Math.sqrt(drone.distanceToSqr(minecraft.player));
-        double breakup = DroneSignal.amount(drone, range);
+        double breakup = DroneSignal.visualLoss(drone, range);
 
         // The snow goes down first so the visor stays readable on top of it. Losing the picture is
         // the point; losing the readouts would just be annoying.

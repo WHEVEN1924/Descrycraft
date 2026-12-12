@@ -169,6 +169,10 @@ public final class DescrycraftConfigScreen extends Screen {
     }
 
     private void buildFlight() {
+        addToggle(DescrycraftConfig.CLIENT.legacyFlight, "descrycraft.config.flight.legacyFlight");
+        addToggle(DescrycraftConfig.CLIENT.comfortMode, "descrycraft.config.flight.comfortMode");
+        addDouble(DescrycraftConfig.CLIENT.motionStrength, "descrycraft.config.flight.motionStrength", "");
+        addDouble(DescrycraftConfig.CLIENT.interference, "descrycraft.config.flight.interference", "");
         addDouble(DescrycraftConfig.CLIENT.flightAcceleration, "descrycraft.config.flight.acceleration", "");
         addDouble(DescrycraftConfig.CLIENT.flightDeceleration, "descrycraft.config.flight.deceleration", "");
         addDouble(DescrycraftConfig.CLIENT.flightBankSpeedLoss, "descrycraft.config.flight.bankSpeedLoss", "");

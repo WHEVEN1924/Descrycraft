@@ -418,6 +418,10 @@ public final class DescrycraftConfig {
     /** 客户端手感与画面，只影响本机。 */
     public static final class Client {
 
+        public final ModConfigSpec.BooleanValue legacyFlight;
+        public final ModConfigSpec.BooleanValue comfortMode;
+        public final ModConfigSpec.DoubleValue motionStrength;
+        public final ModConfigSpec.DoubleValue interference;
         public final ModConfigSpec.DoubleValue flightAcceleration;
         public final ModConfigSpec.DoubleValue flightDeceleration;
         public final ModConfigSpec.DoubleValue flightBankSpeedLoss;
@@ -473,6 +477,10 @@ public final class DescrycraftConfig {
 
         Client(ModConfigSpec.Builder builder) {
             builder.comment("飞行手感").push("flight");
+            legacyFlight = builder.comment("旧版飞行操控").define("legacyFlight", false);
+            comfortMode = builder.comment("舒适模式").define("comfortMode", false);
+            motionStrength = builder.comment("飞行镜头动感").defineInRange("motionStrength", 1.0D, 0.0D, 1.0D);
+            interference = builder.comment("图传干扰强度").defineInRange("interference", 1.0D, 0.0D, 1.0D);
             flightAcceleration = builder
                     .comment("按住方向键时的加速度（格/刻²）。越大起步越快")
                     .defineInRange("acceleration", 0.030D, 0.0D, 2.0D);

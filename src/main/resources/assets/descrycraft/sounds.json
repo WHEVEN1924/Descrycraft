@@ -1,4 +1,6 @@
 {
+  "flight_wind": { "sounds": ["descrycraft:flight_wind"] },
+  "link_noise": { "sounds": ["descrycraft:link_noise"] },
   "tinnitus": {
     "subtitle": "subtitles.descrycraft.tinnitus",
     "sounds": [

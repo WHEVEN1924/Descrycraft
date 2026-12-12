@@ -41,27 +41,33 @@ public final class DroneController {
      * one off first, so it coasts to a stop instead of snapping.
      */
     private static Vec3 drift = Vec3.ZERO;
+    private static boolean legacyFlight;
+    private static double motionStrength = 1.0D;
+    private static double interference = 1.0D;
+    private static double linkLoss;
+    private static double impact;
+    private static double previousImpact;
 
-    /**
-     * Acceleration while the pilot is asking for more, in blocks per tick squared.
-     *
-     * <p>Speed is wound up rather than switched on: from a standstill the drone takes
-     * {@code FLIGHT_SPEED / FLIGHT_ACCEL} ticks - half a second - to reach cruise. The whole point
-     * of that ramp is the feel of a heavy airframe picking up, so an earlier version that chased the
-     * target velocity with a fraction-of-the-gap lerp was replaced rather than merely retuned: a
-     * lerp is fastest on the first tick and slower every tick after, which reads as a snap followed
-     * by a wall. A constant acceleration reads as acceleration.
-     *
-     * <p>The ceiling itself is untouched. {@link #FLIGHT_SPEED} is still the fastest the drone can
-     * ever go, and it is enforced by clamping the velocity vector, not by trusting the ramp.
-     */
+    static double effects() {
+        return interference;
+    }
+
+    private static void resetMotion() {
+        drift = Vec3.ZERO;
+        previousImpact = impact = linkLoss = 0.0D;
+    }
+
+    static float cameraPitch(double partialTick) {
+        if (!isLinked() || !(Minecraft.getInstance().getCameraEntity() instanceof ReconDroneEntity drone)
+                || drone.getId() != getLinkedId() || legacyFlight || drone.isCharging()) {
+            return 0.0F;
+        }
+        double kick = previousImpact + (impact - previousImpact) * partialTick;
+        return (float) ((drone.flightPitch((float) partialTick) * 0.26D + kick * 4.0D) * motionStrength);
+    }
+
+    /** Base rates in blocks per tick squared, scaled by FlightDynamics in manual flight. */
     private static double FLIGHT_ACCEL = 0.030D;
-
-    /**
-     * Deceleration when the pilot lets go, in blocks per tick squared. Deliberately lower than
-     * {@link #FLIGHT_ACCEL}, and that asymmetry is the momentum: the drone picks up quickly but
-     * coasts for about a block and a half before it settles.
-     */
     private static double FLIGHT_DECEL = 0.020D;
 
     /**
@@ -286,6 +292,9 @@ public final class DroneController {
      */
     public static void applyConfig() {
         var client = dev.descrycraft.descrycraft.config.DescrycraftConfig.CLIENT;
+        legacyFlight = client.legacyFlight.get();
+        motionStrength = client.comfortMode.get() ? 0.0D : client.motionStrength.get();
+        interference = client.interference.get() * (client.comfortMode.get() ? 0.20D : 1.0D);
         FLIGHT_ACCEL = client.flightAcceleration.get();
         FLIGHT_DECEL = client.flightDeceleration.get();
         LOOK_GAIN = client.lookGain.get();
@@ -326,6 +335,7 @@ public final class DroneController {
         if (!(entity instanceof ReconDroneEntity drone)) {
             return;
         }
+        DroneHud.clearDropout();
         DroneControlState.pilotedDroneId = droneId;
         lockedYaw = minecraft.player.getYRot();
         lockedPitch = minecraft.player.getXRot();
@@ -350,6 +360,9 @@ public final class DroneController {
 
     public static void unlink() {
         Minecraft minecraft = Minecraft.getInstance();
+        if (isLinked() && linkLoss > 0.72D && minecraft.level != null) {
+            DroneHud.beginDropout(linkLoss * interference);
+        }
         DroneControlState.reset();
         useKeyWasDown = false;
         sprintWasDown = false;
@@ -390,6 +403,7 @@ public final class DroneController {
         // 引爆后的雪花屏阶段：机体已经交给服务端冻结，这边什么都不用做，只要把身体按住、
         // 别再发位移包。镜头仍然停在无人机上，这正是那两秒雪花屏得以成立的原因。
         if (drone.isDetonated()) {
+            resetMotion();
             holdPlayer(minecraft.player);
             return;
         }
@@ -398,7 +412,7 @@ public final class DroneController {
         // 服务端那份纹丝不动，三秒后链路一断镜头就会从别处弹回去。同样不再发位移包，
         // 免得服务端收到一堆它已经不需要的坐标。
         if (drone.isRecalling()) {
-            drift = Vec3.ZERO;
+            resetMotion();
             holdPlayer(minecraft.player);
             return;
         }
@@ -407,11 +421,13 @@ public final class DroneController {
         // 连转都转不动 —— 玩家面对的是一片雪花，而且动不了，这正是要传达的"这架机体现没用"。
         // 想装电池就先按 V 断开链路，装电池本来就不该从驾驶座里做。
         if (!drone.hasBattery()) {
-            drift = Vec3.ZERO;
+            resetMotion();
             holdPlayer(minecraft.player);
             return;
         }
 
+        linkLoss = legacyFlight || drone.isCharging() ? 0.0D
+                : DroneSignal.amount(drone, Math.sqrt(drone.distanceToSqr(minecraft.player)));
         syncLook();
         holdPlayer(minecraft.player);
         reportBodyPosition(minecraft, minecraft.player);
@@ -427,7 +443,7 @@ public final class DroneController {
         // model - the server owns where the airframe is, the pilot owns which way it points, and
         // the server clamps that to the cone before it acts on it.
         if (drone.isCharging()) {
-            drift = Vec3.ZERO;
+            resetMotion();
             sprintWasDown = sprint;
             sendMove(drone);
             return;
@@ -590,7 +606,7 @@ public final class DroneController {
 
     /** {@return the multiplier the FOV hook should apply to the projection this frame} */
     public static double viewFovScale() {
-        return chargeFov * speedFov * rollerFov;
+        return chargeFov * (1.0D + (speedFov * rollerFov - 1.0D) * motionStrength);
     }
 
     /** {@return 滚筒冲刺是否正生效（供 HUD 显示 / 其它效果判断用）} */
@@ -653,7 +669,11 @@ public final class DroneController {
             return 0.0F;
         }
         double lean = drone.getBank((float) partialTick) * CAMERA_BANK_SHARE;
-        return CAMERA_ROLL_SIGN * (float) (lean + interpolatedRoll(partialTick) * ROLL_CAMERA_SHARE);
+        if (!legacyFlight && !drone.isCharging()) {
+            lean += drone.flightBank((float) partialTick) * 0.34D;
+        }
+        return CAMERA_ROLL_SIGN * (float) ((lean + interpolatedRoll(partialTick) * ROLL_CAMERA_SHARE)
+                * motionStrength);
     }
 
     /**
@@ -886,7 +906,7 @@ public final class DroneController {
                     -90.0F, 90.0F);
         }
 
-        double k = 1.0D - Math.exp(-frameSeconds() / LOOK_TAU);
+        double k = 1.0D - Math.exp(-frameSeconds() / (LOOK_TAU + 0.16D * linkLoss * linkLoss));
         lookYaw = Mth.wrapDegrees(lookYaw + (float) (Mth.wrapDegrees(lookDesiredYaw - lookYaw) * k));
         lookPitch += (float) ((lookDesiredPitch - lookPitch) * k);
 
@@ -1054,7 +1074,7 @@ public final class DroneController {
     }
 
     private static void resetFlight() {
-        drift = Vec3.ZERO;
+        resetMotion();
         // Linking out mid run has to drop the aim state too, or the next run seeds from a stale
         // angle and the crosshair snaps on its first frame. The look smoothing and any roll in
         // flight are dropped for the same reason: they belong to the link, not to the drone.
@@ -1168,9 +1188,7 @@ public final class DroneController {
      *       around a parked drone does not budge it - which is the whole point of flying it like
      *       a recon drone rather than a helicopter.</li>
      *   <li><b>Velocity, not displacement.</b> The keys feed a target velocity and the real one is
-     *       walked towards it at a constant acceleration, quickly when speeding up and slowly when
-     *       slowing down. That asymmetry is the momentum: let go mid flight and the drone drifts on
-     *       for about a block and a half.</li>
+     *       advanced by a bounded step. Turning at speed and poor reception reduce response.</li>
      * </ul>
      */
     private static void fly(Minecraft minecraft, ReconDroneEntity drone) {
@@ -1208,12 +1226,14 @@ public final class DroneController {
         double cruise = drone.flightSpeed();
         Vec3 target = direction.scale(cruise);
 
-        // A constant acceleration rather than a fraction of the gap, so the ramp is a ramp: the
-        // step is the same size on the first tick as on the last, and the speed it builds to is
-        // what the pilot feels. The step is clipped to the remaining gap so the velocity lands on
-        // the target instead of oscillating around it, which is what a fixed step with no clip
-        // would do at low speeds.
         double step = target.lengthSqr() >= drift.lengthSqr() ? FLIGHT_ACCEL : FLIGHT_DECEL;
+        previousImpact = impact;
+        impact *= 0.52D;
+        if (!legacyFlight) {
+            double alignment = drift.dot(target) / Math.max(1.0E-9D, drift.length() * target.length());
+            step = FlightDynamics.step(drift.length(), cruise, alignment, linkLoss,
+                    FLIGHT_ACCEL, FLIGHT_DECEL, target.lengthSqr() < 1.0E-9D);
+        }
         Vec3 gap = target.subtract(drift);
         double gapLength = gap.length();
         if (gapLength > 1.0E-9D) {
@@ -1238,8 +1258,17 @@ public final class DroneController {
         Vec3 before = drone.position();
         drone.move(MoverType.SELF, drift);
         if (drone.horizontalCollision || drone.verticalCollision) {
-            // Met something solid: drop the coast so the drone does not grind along the wall.
-            drift = Vec3.ZERO;
+            if (legacyFlight) {
+                drift = Vec3.ZERO;
+            } else {
+                Vec3 moved = drone.position().subtract(before);
+                double hit = drift.subtract(moved).length();
+                if (hit > 0.06D) {
+                    impact = Math.min(1.0D, hit / cruise);
+                }
+                drift = new Vec3(FlightDynamics.contact(drift.x, moved.x),
+                        FlightDynamics.contact(drift.y, moved.y), FlightDynamics.contact(drift.z, moved.z));
+            }
         }
 
         // 链路距离：本地这一份机体也不能飞出圈。
@@ -1256,6 +1285,10 @@ public final class DroneController {
                 drift = Vec3.ZERO;
             } else if (clamped.distanceToSqr(drone.position()) > 1.0E-9D) {
                 drone.setPos(clamped.x, clamped.y, clamped.z);
+                if (!legacyFlight) {
+                    Vec3 outward = clamped.subtract(minecraft.player.position()).normalize();
+                    drift = drift.subtract(outward.scale(Math.max(0.0D, drift.dot(outward))));
+                }
             }
         }
 

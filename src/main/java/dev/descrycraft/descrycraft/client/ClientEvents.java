@@ -236,7 +236,7 @@ public final class ClientEvents {
             event.setRoll(event.getRoll() + roll);
         }
 
-        float shakePitch = DroneShake.pitchOffset();
+        float shakePitch = DroneShake.pitchOffset() + DroneController.cameraPitch(event.getPartialTick());
         float shakeYaw = DroneShake.yawOffset();
         float shakeRoll = DroneShake.rollOffset();
         if (shakePitch != 0.0F) {
