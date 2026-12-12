@@ -1,144 +1,146 @@
 # Descrycraft Mix
 
-**Minecraft Java 版 26.3 · NeoForge · Java 25**
+**Minecraft: Java Edition 26.3 · NeoForge · Java 25**
 
-站在峡谷边，先把侦查无人机放下去。你可以沿着岩壁找洞口，悬停后转动云台看清远处的箱子，也可以戴上飞控眼镜，看一片黑暗的洞穴逐渐浮出青紫色的轮廓。按 **V** 回到自己的视角，无人机留在原地；按 **R**，才是把它收回来。
+[English](README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [Français](README.fr.md) · [Русский](README.ru.md)
 
-[下载 1.0.0 模组 JAR](https://github.com/NOVVLA/Descrycraft-Mix/releases/download/1.0.0/Descrycraft-1.0.0.jar) · [全部合成配方](docs/recipes.md) · [默认按键](#默认按键) · [模块图鉴](#模块图鉴) · [常见问题](#常见问题)
+Send a reconnaissance drone down the canyon to find cave entrances, hover beside a cliff, or turn its gimbal to inspect a distant chest. Put on the Flight Goggles and watch a dark cave emerge in blue and violet contours. Press **V** to return to your own view while the drone stays deployed; press **R** to bring it back.
+
+[Download the Mix 1.0.0 mod JAR](https://github.com/NOVVLA/Descrycraft-Mix/releases/download/1.0.0/Descrycraft-1.0.0.jar) · [All crafting recipes](docs/recipes.md) · [Controls](#default-controls) · [Module guide](#module-guide) · [FAQ](#faq) · [Quick reference (Simplified Chinese)](docs/quick-reference.zh-Hans.md)
 
 <p align="center">
-  <img src="docs/drone-preview-blue.png" width="48%" alt="青色灯光的侦查无人机">
-  <img src="docs/drone-preview-red.png" width="48%" alt="红色灯光的自爆无人机">
+  <img src="docs/drone-preview-blue.png" width="48%" alt="Reconnaissance drone with cyan lights">
+  <img src="docs/drone-preview-red.png" width="48%" alt="Explosive drone with red lights">
 </p>
 
-## 安装
+## Installation
 
-把下载的 `Descrycraft-1.0.0.jar` 放进 **26.3 NeoForge 实例**的 `mods` 文件夹。联机时，服务器和每位玩家都要安装同一份文件。部分旧测试包也叫 1.0.0，更新时请替换旧包，不要同时加载两份。
+Put `Descrycraft-1.0.0.jar` in the `mods` folder of a **Minecraft 26.3 NeoForge instance**. For multiplayer, install the same JAR on the server and every player's client. Some older test builds also used the 1.0.0 version number; replace those files and do not load both at once.
 
-本页对应 [Mix 1.0.0 正式版](https://github.com/NOVVLA/Descrycraft-Mix/releases/tag/1.0.0)，构建使用 NeoForge 26.3.0.115。[本版源码](https://github.com/NOVVLA/Descrycraft-Mix/tree/1.0.0) 与 [26.3 开发分支](https://github.com/NOVVLA/Descrycraft-Mix/tree/dev/Drone-Flight-Overhaul) 都在这里；`main` 中的游戏代码仍是旧版 1.21.1。玩游戏请下载上面的 JAR，不要下载源码压缩包。
+This guide covers the [Mix 1.0.0 release](https://github.com/NOVVLA/Descrycraft-Mix/releases/tag/1.0.0), built with NeoForge 26.3.0.115. See the [release source](https://github.com/NOVVLA/Descrycraft-Mix/tree/1.0.0) and the [26.3 development branch](https://github.com/NOVVLA/Descrycraft-Mix/tree/dev/Drone-Flight-Overhaul). The game code on `main` is still the older 1.21.1 version. To play, download the JAR above, not the source archive.
 
-## 第一次起飞
+## Your first flight
 
-先做一架**侦查无人机**和一块**铜电池**就够了。遥控器、眼镜和模块都不是起飞的前提。
+Start with a **reconnaissance drone** and a **copper battery**. A controller, goggles, and modules are optional.
 
-1. **做机体。** 工作台中心放红石块，上下左右各放一个铁锭。再用一个铁锭上下各配一颗铁粒，做出一个旋桨，重复四次。
-2. **组装。** 机体放正中，四角各放一个旋桨。铜电池的上排放三个金锭，中、下两排都按「铜锭、红石粉、铜锭」摆放。
-3. **装电池。** 主手拿无人机，副手拿电池，对空气按住潜行再右键。看一眼无人机的物品提示，确认已有电量。
-4. **放飞。** 右键普通方块的表面，让无人机悬停在旁边；右键空气则会向前投出。第一次建议先放在眼前。
-5. **驾驶。** 按 **V** 接入，用鼠标转向，空格升高，轻按 **W** 前进。松开按键后还会滑行一小段，进洞前记得提前减速。
-6. **收回。** 按 **R** 等约 3 秒，机体、配件和剩余电量一起回到背包。走到机体旁边，双手空着潜行右键也能直接收起。
+1. **Craft the frame.** Put a redstone block in the center of the crafting grid and an iron ingot above, below, left, and right of it. Craft a propeller by placing an iron ingot between two iron nuggets; make four.
+2. **Assemble the drone.** Put the frame in the center and one propeller in each corner. For a copper battery, put three gold ingots across the top row; in the middle and bottom rows, place copper ingot, redstone dust, copper ingot.
+3. **Install the battery.** Hold the drone in your main hand and the battery in your offhand, then sneak-right-click the air. Check the drone's tooltip to confirm it has charge.
+4. **Deploy.** Right-click the side of a regular block to place the drone hovering beside it, or right-click the air to throw it forward. For your first flight, place it nearby.
+5. **Pilot.** Press **V** to connect. Steer with the mouse, use Space to climb, and tap **W** to move forward. The drone coasts briefly after you release a key, so slow down before entering a cave.
+6. **Recall.** Press **R** and wait about three seconds to return the drone, its attachments, and remaining charge to your inventory. Alternatively, stand beside it with empty hands and sneak-right-click.
 
-**先把自己安顿好。** 普通遥控时，你的人物留在原地。无人机看得见前面的路，却不一定看得见你身后走来的怪物。
+**Secure your surroundings first.** In ordinary remote flight, your player remains where they were. The drone can see ahead, but may not see a mob approaching you from behind.
 
-## 默认按键
+## Default controls
 
-按键冲突时，到游戏的「选项 → 控制 → 按键绑定 → 无人机」修改。移动、潜行和疾跑沿用你的原版键位。
+Resolve key conflicts under **Options → Controls → Key Binds → Drone**. Movement, sneak, and sprint use your existing Minecraft bindings.
 
-| 按键 | 什么时候用 | 会发生什么 |
+| Key | When | Action |
 | --- | --- | --- |
-| **V** | 未接入或驾驶中 | 接入最近可用的自有无人机，或退出驾驶。退出后机体仍在外面耗电 |
-| **G** | 快速放飞 | 优先投出当前选中的无人机，否则从背包中寻找。带了多架时建议先选好 |
-| **R** | 远程回收 | 优先收回正在驾驶的机体，否则选最近的可回收目标。编队会一起召回 |
-| **H** | 已装跟随模块 | 切换跟随和悬停，不必先接入；手动驾驶优先 |
-| **鼠标、W / S、A / D** | 普通飞行 | 转向、沿机头方向前后飞、水平侧移。低头按 W 会向下飞 |
-| **空格 / 左 Shift** | 普通飞行 | 垂直上升 / 下降。喷气模式下改为增加 / 减少油门 |
-| **C** | 普通飞行 | 点按滚筒，按住连续旋转，松开回正。按住 C 再按疾跑键可滚筒加速 |
-| **左 Alt / 滚轮** | 普通飞行，装有光学云台 | 按住左 Alt 移动鼠标，单独转动镜头，松开回中。滚轮切换 1×、2×、4×、8× |
-| **右键** | 驾驶中 | 操作机头前方约 5 格内可手动开关的门、活板门和栅栏门，不能隔空翻箱子 |
-| **B** | 主手拿着自爆无人机，未接入 | 打开换装轮盘。鼠标或滚轮选择，左键确认，右键取消 |
-| **左 Ctrl** | 自爆型普通飞行 | 单按疾跑键发起冲刺。载人、喷气或滚筒加速时不会触发 |
-| **X** | 驾驶自爆型 | 手动引爆。载人或已进入冲刺时不可用 |
+| **V** | Not connected or while piloting | Connect to the nearest available owned drone, or exit piloting. An exited drone stays deployed and continues using power. |
+| **G** | Quick deploy | Throws the selected drone first, otherwise searches your inventory. Select a drone first if carrying several. |
+| **R** | Remote recall | Recalls the drone you are piloting, otherwise the nearest eligible drone. Recalls its formation together. |
+| **H** | Follow module installed | Toggle follow/hover without connecting; manual piloting takes priority. |
+| **Mouse, W / S, A / D** | Normal flight | Steer, move forward/backward, and strafe. Looking down while pressing W makes the drone descend. |
+| **Space / Left Shift** | Normal flight | Rise / descend. In jet mode these increase / decrease throttle. |
+| **C** | Normal flight | Tap to perform a roll; hold to keep rolling and release to level out. Hold C and press Sprint to roll faster. |
+| **Left Alt / mouse wheel** | Normal flight with optical gimbal | Hold Left Alt and move the mouse to aim the camera independently; release to recenter. The wheel selects 1×, 2×, 4×, or 8× zoom. |
+| **Right-click** | While piloting | Manually open/close doors, trapdoors, and fence gates within about five blocks in front of the drone. It cannot open chests remotely. |
+| **B** | Explosive drone in main hand, not connected | Open the loadout wheel. Select with the mouse or wheel, left-click to confirm, right-click to cancel. |
+| **Left Ctrl** | Explosive drone, normal flight | Tap Sprint to start a dash. Does not trigger while carrying a player, in jet mode, or rolling faster. |
+| **X** | Piloting an explosive drone | Detonate manually. Unavailable while carrying a player or dashing. |
 
-## 选哪种机型
+## Choose a drone
 
-**侦查无人机，青灯。** 自带生物标记和地表测绘。默认向前扫描 48 格，近处还会检查侧后方。找路、观察地形、标记容器、绘制点云都选它。飞行画面会显示方向、速度、离地高度、机体状况、信号和电量。
+**Reconnaissance drone (cyan light).** Includes entity marking and terrain mapping. It scans up to 48 blocks forward by default and checks nearby side/rear areas. Use it to navigate, inspect terrain, mark containers, and build point clouds. The flight display shows direction, speed, height above ground, condition, signal, and battery.
 
-**自爆无人机，红灯。** 合成时在侦查机配方的上排中间多放一个红石块。普通巡航更快，但没有侦查和测绘能力，画面也更早褪色。默认空爆会让附近生物短暂受到破片和压制效果，无需额外配件；高爆和烟雾是两种互斥的替代选项。引爆后机体会消耗，不能回收。
+**Explosive drone (red light).** Add a redstone block to the center of the top row in the reconnaissance recipe. It cruises faster, but has no reconnaissance or mapping and its video fades sooner. Its default airburst briefly affects nearby creatures with shrapnel and suppression; high-explosive and smoke payloads are mutually exclusive alternatives. The drone is consumed on detonation and cannot be recovered.
 
-用 **B** 换装约需 10 秒。期间保持主手物品不变，切换快捷栏会中断。生存模式需要背包里有相应配件，换下的配件会退回。
+Changing the explosive drone's payload with **B** takes about 10 seconds. Keep the main-hand item unchanged; switching hotbar slots cancels the process. In Survival, the required attachment must be in your inventory, and the replaced attachment is returned.
 
-## 模块图鉴
+## Module guide
 
-**安装用工作台，开关用手持界面。** 用 8 个铁锭围住 1 份红石粉，做出模块装载工作台。把机体和配件放在背包里，打开工作台，滚轮切换机体，左键安装、右键拆回。想只关掉一个功能，手持无人机、另一只手不拿电池，潜行右键打开改装界面。左键切换，右键拆下，拖动中央模型可旋转查看。
+**Install modules at the bench; toggle them from the handheld interface.** Craft a module-loading bench with eight iron ingots around one redstone dust. Keep the drone and attachments in your inventory, open the bench, and use the mouse wheel to select a drone. Left-click to install and right-click to remove. To toggle an individual feature, hold the drone and keep the offhand empty (no battery), then sneak-right-click to open its customization screen. Left-click to toggle, right-click to remove, and drag the model to rotate it.
 
-### 两种机型通用
+### Shared modules
 
-| 模块 | 适合什么时候装 |
+| Module | What it does |
 | --- | --- |
-| 信号模块 I | 经常飞到信号边缘时，默认控制距离从 64 格增加到 96 格 |
-| 信号模块 II | 需要先装 I。两级都开时可达 128 格，拆卸时先拆 II |
-| 速度解限模块 | 长距离赶路，提高普通巡航上限至少 20%。转弯前要更早松键 |
-| 跟随模块 | 徒步探索时按 H，让无人机沿你经过的路线跟上；再按一次让它停下 |
-| 广播控制模块 | 将控制半径改为 1024 格，不再叠加普通信号距离。32 格外画面颜色和刷新率逐渐降低 |
-| 喷气模块 | 自带广播控制。装电池后手持右键投出会自动接入。鼠标转向，空格加油，Shift 减油至悬停。喷气时不能独立转动云台。模块有独立耐久，撞硬物可能毁机 |
-| 单人吊挂组件 | 机主右键已部署的带电机体，挂上自己并驾驶。头顶要有空间。先按 V 退出，再潜行脱离，有约 5 秒缓降。载人时不能远程回收 |
+| Signal Module I | Increases the default 64-block control range to 96. |
+| Signal Module II | Requires I. With both enabled, range reaches 128 blocks; remove II first. |
+| Speed Limiter Removal | Raises normal cruising speed by at least 20%; release the controls earlier before turns. |
+| Follow Module | Press H while exploring on foot to have the drone follow your route; press again to stop. |
+| Broadcast Control | Sets the control radius to 1,024 blocks instead of stacking with normal signal range. Video color and refresh rate gradually degrade beyond 32 blocks. |
+| Jet Module | Includes broadcast control. After installing a battery, right-click while holding the drone to deploy and connect automatically. Mouse to steer, Space to add throttle, Shift to reduce it to a hover. The gimbal cannot move independently in jet mode. The module has separate durability and a hard collision may destroy the drone. |
+| Single-Person Harness | The owner right-clicks a deployed, powered drone to board and pilot it; leave headroom. Press V to disconnect, then sneak to dismount; you descend slowly for about five seconds. Remote recall is unavailable while carrying a player. |
 
-### 侦查型专用
+### Reconnaissance-only modules
 
-| 模块 | 你会看到什么 |
+| Module | What it does |
 | --- | --- |
-| 侦查加强模块 | 生物扫描范围默认从 48 格扩大到 72 格，视角从 110° 扩至 165°，也能扩大容器扫描范围 |
-| 容器标记模块 | 标出符合可见条件的箱子、木桶等容器。无需先装侦查加强模块 |
-| 预警雷达模块 | 以**玩家本体**为中心搜索 32 格内的威胁，进入 24 格后警示逐渐增强。橙色提示怪物，红色提示其他玩家，适合独自远飞 |
-| 光学云台插件 | 机头朝前也能向侧面观察。基础链路下，画面开始受干扰的距离从约 32 格推迟到 48 格 |
-| 高程测绘插件 | 向下测绘深度由 32 格增至 64 格，记录高度。戴飞控眼镜还能看到最近 5 秒的表面采样点 |
-| 高斯泼溅模块 | 需要先启用高程测绘。持续观察会形成伪彩轮廓，代价是远处的普通画面几乎失去层次 |
+| Recon Enhancement | Increases default entity scan range from 48 to 72 blocks and field of view from 110° to 165°; also expands container scanning. |
+| Container Marker | Marks eligible visible containers such as chests and barrels. Does not require Recon Enhancement. |
+| Threat Radar | Searches a 32-block radius around **the player**, with stronger warnings inside 24 blocks. Orange indicates mobs; red indicates other players. Useful on solo expeditions. |
+| Optical Gimbal | Lets the camera look sideways while the drone faces forward. On a basic link, delays video interference from about 32 to 48 blocks. |
+| Elevation Mapping | Extends downward mapping depth from 32 to 64 blocks and records elevation. With Flight Goggles, shows surface samples from the last five seconds. |
+| Gaussian Splatting | Requires Elevation Mapping. Prolonged observation builds false-color contours, but distant ordinary video loses most of its depth. |
 
-### 自爆型专用
+### Explosive-drone payloads
 
-| 配件 | 和默认空爆有什么不同 |
+| Payload | Difference from the default airburst |
 | --- | --- |
-| 高爆弹头 | 效果集中在较小范围内，能破坏更多方块。实际地形破坏受世界规则和领地保护限制 |
-| 烟雾弹头 | 留下约 15 秒的浓烟，不造成直接伤害。烟雾会沿空隙扩散，遇墙受阻 |
+| High-Explosive Warhead | Concentrates the effect in a smaller area and can destroy more blocks. Actual terrain damage is subject to world rules and claim protection. |
+| Smoke Warhead | Leaves dense smoke for about 15 seconds and causes no direct damage. Smoke spreads through gaps and is blocked by walls. |
 
-关闭前置模块会连带关闭依赖它的配件。重新打开前置后，再单独打开后一级。旧存档里的「旧客制化板」和「旧攻击板」各自单独放入合成格就能回收成机体，不再是必装配件。
+Disabling a prerequisite also disables dependent modules. Re-enable the prerequisite first, then turn the dependent module back on. In old saves, craft the old Customization Board or Attack Board by itself to recover a drone frame; neither is required anymore.
 
-### 不知道先做哪块？
+### Suggested loadouts
 
-- **第一次下矿：** 光学云台 + 容器标记。停在岔路口，按住左 Alt 看两侧，不用把整架飞机转过去。
-- **想把洞穴画出来：** 高程测绘 + 高斯泼溅 + 飞控眼镜。先戴眼镜再起飞，否则只会看到灰暗的图传。
-- **一个人跑图：** 跟随 + 预警雷达。赶路时让无人机跟着你，退出驾驶后也能留意附近的威胁。
+- **First mining trip:** Optical Gimbal + Container Marker. Stop at a junction and hold Left Alt to inspect both sides without turning the whole drone.
+- **Map a cave:** Elevation Mapping + Gaussian Splatting + Flight Goggles. Wear the goggles before takeoff, or the video will appear dim.
+- **Explore solo:** Follow Module + Threat Radar. Let the drone follow while you travel, then keep an eye on nearby threats after disconnecting.
 
-## 用眼镜看懂地形
+## Read terrain with the Flight Goggles
 
-把**飞控眼镜**戴在头部槽。驾驶时，左边的小地图跟随当前侦查机；回到地面后，地图显示最近一架正在回传的侦查机。已标记的生物带有方向箭头和约 1.5 秒的轨迹。
+Wear the **Flight Goggles** in the head slot. While piloting, the minimap on the left follows the current reconnaissance drone; on the ground, it shows the nearest reconnaissance drone that is transmitting. Marked creatures have a direction arrow and a trail lasting about 1.5 seconds.
 
-- **只装高程测绘：** 低于视线的点是青色，高于视线的点是琥珀色。适合一边飞一边判断台阶、屋顶和落差。
-- **再装高斯泼溅：** 无人机周围 24 格都会采样，镜头前方最远 64 格。近处的点更密，镜头内同一表面的累计速度是外围的 3 倍。先慢慢扫过洞口，再对着岩壁停一会儿，散点就会连成带颜色的面和边线。
-- **记住画面不是实时地图。** 只采无人机实际看见的第一层表面。转到墙后仍能看见以前扫过的轮廓，但不会凭空显示墙后没扫过的房间。成形轮廓最多保留约 3 分钟，橙色生物回波约 1.5 秒。摘下眼镜会清空这些记录。
+- **Elevation Mapping only:** Samples below your line of sight are cyan; samples above it are amber. Useful for judging steps, roofs, and drops while flying.
+- **With Gaussian Splatting:** Samples cover 24 blocks around the drone and up to 64 blocks in front of the camera. Nearby points are denser; a surface inside the view accumulates three times faster than one at the edge. Slowly scan a cave entrance, then pause facing a wall to connect points into colored surfaces and edges.
+- **Not a live map:** Only the first surface actually seen by the drone is sampled. Previously scanned contours remain visible after turning away, but unscanned rooms behind a wall are never revealed. Formed contours last up to about three minutes; orange creature echoes last about 1.5 seconds. Removing the goggles clears these records.
 
-**为什么画面突然灰了？** 高斯泼溅运行时，镜头 3 格内保留彩色，4 格外只剩三档灰度。摘眼镜只会失去点云。想恢复普通图传，收回无人机，在改装界面关掉高斯泼溅即可。
+**Why did the video turn gray?** While Gaussian Splatting is active, the image stays colored within three blocks of the camera; beyond four blocks only three grayscale levels remain. Removing the goggles only hides the point cloud. To restore normal video, recall the drone and disable Gaussian Splatting in its customization screen.
 
-## 遥控器与编队
+## Controller and formations
 
-有多架无人机时，右键**无人机遥控器**就能指定机体，不必靠 V 猜。左边选机体，右边看电量、位置和配件。地图上方是北，滚轮缩放，点击地图移动中心。地图空白表示还没采到数据。普通测绘会保留最近 512 个地表格，收回再放飞也能接着看。
+With multiple drones, right-click the **Drone Controller** to choose one directly instead of relying on V. Select a drone on the left and view its charge, position, and attachments on the right. North is at the top of the map; use the wheel to zoom and click to move the map center. A blank map means the area has not been sampled. Normal mapping keeps the latest 512 surface cells, even after recall and redeployment.
 
-**一次放飞多架：** 每个放飞箱装 4 架，同一位机主可以上下叠两层。拿机体右键存入，空手右键取出。给各机装好电池，留空箱顶，在 128 格内看向自己的放飞箱，确保视线无遮挡，再打开遥控器，选择放飞一架或全部放飞。没电、出口被挡或达到上限时，没飞出的机体仍在箱里。
+**Deploy several at once:** Each launch box holds four drones, and one owner can stack two boxes vertically. Right-click a box with a drone to store it; right-click with empty hands to retrieve one. Charge each drone and leave the top of the box clear. Within 128 blocks, face your launch box with an unobstructed line of sight, open the controller, and choose one or all. Drones that cannot launch because they have no charge, a blocked exit, or a reached limit stay in the box.
 
-同一箱组放出的机体自动编队，默认每人最多部署 8 架。选中编队成员时实际驾驶领机，地图下方可切换紧密、标准、松散三档间距。各机独立耗电，也会各自碰到障碍物。领机离队后，重新接入接替它的机体即可。
+Drones launched from the same box group form a formation automatically; the default limit is eight deployed drones per player. Selecting a formation member pilots its leader. Choose tight, standard, or loose spacing below the map. Each drone uses power and can hit obstacles independently. If the leader leaves the formation, connect to its replacement.
 
-## 常见问题
+## FAQ
 
-**新铜电池怎么只有 25%？** 这是满的。铜电池约能用 2 分半，石墨电池约 10 分钟。悬停也耗电，普通飞行时耗尽会自动开始回收。以上均为默认设置。
+**Why does a new copper battery show only 25%?** That is full. A copper battery lasts about 2.5 minutes; a graphite battery lasts about 10 minutes. Hovering also uses power. During normal flight, an empty battery starts an automatic recall. These are default settings.
 
-**怎样换电池？** 手持无人机时，另一手拿新电池潜行右键，会换上新电池并退回旧的。对已放出的无人机则不同：手拿电池潜行右键，有电池就先拆下，空槽才会装入。
+**How do I change a battery?** With a drone in your hand, sneak-right-click the air while holding a new battery in the other hand; the new battery is installed and the old one returned. For a deployed drone, sneak-right-click it while holding a battery: an installed battery is removed first, and a new one is installed only into an empty slot.
 
-**能接入但满屏雪花，飞不动？** 先检查电池。近处正常、飞远后才开始模糊或操作迟缓，通常是接近链路边缘。飞近一点，或下次换信号模块。广播控制能延长链路，但不保证远处区块始终加载。
+**I can connect, but the screen is static and the drone will not fly.** Check the battery first. If nearby video is clear but becomes blurry or controls lag at a distance, you are probably near the link limit. Move closer or install a Signal Module next time. Broadcast Control extends the link but cannot guarantee distant chunks stay loaded.
 
-**撞坏了怎么办？** 找到残骸后，由机主潜行右键拾回。主动引爆不会留下可回收的整机。换维度前建议先收机，尤其是远处可能已经卸载的机体。
+**What if the drone crashes?** Find the wreckage; its owner can recover it by sneak-right-clicking. A manually detonated drone does not leave a recoverable intact body. Recall drones before changing dimensions, especially if they are far away and may have unloaded.
 
-**容易晕怎么办？** 在游戏选项里打开「Descrycraft 设置」，先试舒适模式，再调低镜头动感和图传干扰。也能切回旧版飞行操控，或单独关闭仪表和按键提示。
+**Motion sickness?** Open **Descrycraft Settings** in the game options. Try Comfort Mode, then reduce camera motion and video interference. You can also switch to legacy flight controls or disable the instruments and key prompts separately.
 
 <details>
-<summary>常用命令与联机排查</summary>
+<summary>Commands and multiplayer troubleshooting</summary>
 
-- `/descrycraft shake false`：关闭本机的镜头震动。改成 `true` 恢复，不带参数查看状态。
-- `/descrycraft doorinteract false`：关闭这个世界的无人机开门功能。改成 `true` 恢复，不带参数查看状态。
-- `/descrycraft dimension`：查看当前维度、上次记录和无人机状态。
-- 进服时提示版本不匹配：本版使用网络协议 9。请确认双方都换成同一份正式版 JAR，而不只是文件名一致。
+- `/descrycraft shake false` disables camera shake for you. Set it to `true` to restore it; omit the argument to check the current state.
+- `/descrycraft doorinteract false` disables drone door interaction in this world. Set it to `true` to restore it; omit the argument to check the current state.
+- `/descrycraft dimension` shows the current dimension, last recorded dimension, and drone status.
+- If joining reports a version mismatch: this release uses network protocol 9. Ensure everyone installed the same official release JAR, not merely files with matching names.
 
 </details>
 
 ---
 
-Descrycraft Mix 基于 [WHEVEN1924 的 Descrycraft](https://github.com/WHEVEN1924/Descrycraft) 继续开发。感谢原作者提供的机体模型和玩法基础。项目沿用 [AGPL-3.0-only](LICENSE) 许可证。
+Descrycraft Mix continues development of [Descrycraft by WHEVEN1924](https://github.com/WHEVEN1924/Descrycraft). Thanks to the original author for the drone models and gameplay foundation. This project is licensed under [AGPL-3.0-only](LICENSE).
