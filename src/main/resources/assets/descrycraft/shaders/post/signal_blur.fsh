@@ -1,0 +1,60 @@
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+uniform sampler2D InSampler;
+layout(std140) uniform BlurConfig {
+    vec4 Parameters;
+    vec4 Link;
+};
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
+
+void main() {
+    float radial = Parameters.w;
+    if (radial > 0.001) {
+        vec2 delta = texCoord - vec2(0.5);
+        vec4 sum = vec4(0.0);
+        for (int i = 0; i < 10; i++) {
+            float t = float(i) / 9.0;
+            vec2 uv = vec2(0.5) + delta * (1.0 + radial * 0.18 * t);
+            sum += texture(InSampler, clamp(uv, vec2(0.0), vec2(1.0)));
+        }
+        fragColor = sum / 10.0;
+        return;
+    }
+    // Final pass only. Hold the same damaged rows for two game ticks.
+    if (Link.x >= 0.12 || Link.z > 0.0) {
+        float loss = Link.x;
+        float row = floor(texCoord.y * 78.0);
+        float seed = floor(Link.y * 0.5);
+        float noise = fract(sin(row * 12.9898 + seed * 3.31) * 43758.5453);
+        float tear = smoothstep(0.35, 0.95, loss) * step(0.84, noise);
+        vec2 uv = texCoord + vec2((noise - 0.92) * 0.72 * tear, 0.0);
+        vec2 offset = vec2(loss * loss * 0.003, 0.0);
+        vec3 color = texture(InSampler, uv).rgb;
+        color.r = texture(InSampler, uv + offset).r;
+        color.b = texture(InSampler, uv - offset).b;
+        color = mix(color, texture(InSampler, uv - offset * 5.0).rgb, tear * 0.30);
+        if (Link.z > 0.0) {
+            float mono = smoothstep(0.0, 0.65, Link.z);
+            float luminance = dot(color, vec3(0.299, 0.587, 0.114));
+            color = mix(color, vec3(luminance), mono);
+            // CRT raster and coarse phosphor grain. No moving grain with link effects disabled.
+            vec2 cell = floor(gl_FragCoord.xy * 0.5);
+            float speckle = fract(52.982 * fract(dot(cell, vec2(0.06711, 0.00584)) + seed * 0.013));
+            float scanline = 0.5 + 0.5 * cos(gl_FragCoord.y * 2.0944);
+            color *= 1.0 - 0.23 * Link.z * scanline;
+            color += vec3((speckle - 0.5) * loss * 0.38);
+        }
+        float fade = smoothstep(0.83, 1.0, loss) * smoothstep(0.70, 1.0, cos(Link.y * 0.24));
+        fragColor = vec4(color * (1.0 - 0.88 * fade), 1.0);
+        return;
+    }
+    int radius = int(round(Parameters.x));
+    vec2 stepUv = Parameters.yz / vec2(textureSize(InSampler, 0));
+    vec4 sum = vec4(0.0);
+    for (int i = -radius; i <= radius; i++) {
+        sum += texture(InSampler, clamp(texCoord + stepUv * float(i), vec2(0.0), vec2(1.0)));
+    }
+    fragColor = sum / float(radius * 2 + 1);
+}

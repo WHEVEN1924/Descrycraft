@@ -215,11 +215,6 @@ public class DroneLoadoutScreen extends Screen {
         if (!(stack.getItem() instanceof ReconDroneItem)) {
             return;
         }
-        if (!DroneModules.has(DroneModules.of(stack), DroneModules.CUSTOMIZATION)) {
-            player.sendOverlayMessage(
-                    Component.translatable("message.descrycraft.no_loadout"));
-            return;
-        }
         minecraft.gui.setScreen(new DroneLoadoutScreen(hand));
     }
 
@@ -227,7 +222,8 @@ public class DroneLoadoutScreen extends Screen {
     protected void init() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null) {
-            this.preview = ModEntities.RECON_DRONE.get().create(minecraft.level, EntitySpawnReason.COMMAND);
+            this.preview = (minecraft.player != null && DroneModules.attackHull(minecraft.player.getItemInHand(this.hand))
+                    ? ModEntities.ATTACK_DRONE.get() : ModEntities.RECON_DRONE.get()).create(minecraft.level, EntitySpawnReason.COMMAND);
         }
     }
 
@@ -416,6 +412,10 @@ public class DroneLoadoutScreen extends Screen {
 
     /** 没电池时的警告。 */
     private void drawNotice(GuiGraphicsExtractor graphics, ItemStack stack) {
+        if ((DroneModules.of(stack) & DroneModules.ALL) == 0) {
+            graphics.text(this.font, Component.translatable("screen.descrycraft.loadout.empty").getString(),
+                    MARGIN + 2, MARGIN + 42, 0xFFB3DEE5, true);
+        }
         if (ReconDroneItem.batteryOf(stack).isEmpty()) {
             // 没电池时所有开关都是摆设 —— 不说清楚，玩家会以为开关坏了。
             graphics.text(this.font,
@@ -795,8 +795,7 @@ public class DroneLoadoutScreen extends Screen {
     }
 
     private static boolean holdsConfigurableDrone(ItemStack stack) {
-        return stack.getItem() instanceof ReconDroneItem
-                && DroneModules.has(DroneModules.of(stack), DroneModules.CUSTOMIZATION);
+        return DroneModules.isDrone(stack);
     }
 
     private List<Component> tooltip(int flag, int active) {
@@ -815,13 +814,17 @@ public class DroneLoadoutScreen extends Screen {
         ItemStack module = DroneModules.moduleStack(flag);
         lines.add(module.getHoverName().copy().withStyle(ChatFormatting.WHITE));
 
+        int installed = DroneModules.of(minecraft.player.getItemInHand(this.hand));
+        lines.add(Component.translatable(DroneModules.canRemove(installed, flag)
+                ? "screen.descrycraft.loadout.remove" : "screen.descrycraft.loadout.remove_tier")
+                .withStyle(ChatFormatting.GRAY));
         boolean on = DroneModules.has(active, flag);
         lines.add(Component.translatable(on ? "screen.descrycraft.loadout.on" : "screen.descrycraft.loadout.off")
                 .withStyle(on ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
 
-        if (flag == DroneModules.CUSTOMIZATION) {
-            lines.add(Component.translatable("screen.descrycraft.loadout.always_on")
-                    .withStyle(ChatFormatting.DARK_GRAY));
+        if (DroneModules.has(flag, DroneModules.RECON_ONLY)
+                && DroneModules.attackHull(minecraft.player.getItemInHand(this.hand))) {
+            lines.add(Component.translatable("tooltip.descrycraft.role_conflict").withStyle(ChatFormatting.RED));
             return lines;
         }
         if (!on) {
@@ -854,7 +857,7 @@ public class DroneLoadoutScreen extends Screen {
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
-        if (button != 0) {
+        if (button != 0 && button != 1) {
             return super.mouseClicked(event, doubleClick);
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -870,15 +873,18 @@ public class DroneLoadoutScreen extends Screen {
             if (!node.hitsSwitch(mouseX, mouseY) && !node.hitsPlate(mouseX, mouseY)) {
                 continue;
             }
-            // 客制化模块是这整个界面的门槛，关掉它界面自己也就没意义了，所以那颗开关是死的。
-            if (node.flag() == DroneModules.CUSTOMIZATION) {
-                return true;
+            if (button == 1) {
+                if (DroneModules.canRemove(DroneModules.of(stack), node.flag())) {
+                    ClientPacketDistributor.sendToServer(new DroneLoadoutPayload(
+                            this.hand == InteractionHand.OFF_HAND, node.flag(), false, true));
+                }
+            } else {
+                this.toggle(stack, node.flag());
             }
-            this.toggle(stack, node.flag());
             return true;
         }
         // 机体附近的空白也算拖动区：模型不是实心可点选的，只让"点中模型"才能拖太苛刻。
-        if (inBox(mouseX, mouseY)) {
+        if (button == 0 && inBox(mouseX, mouseY)) {
             this.dragging = true;
             this.lastDragX = mouseX;
             this.lastDragY = mouseY;
@@ -933,6 +939,9 @@ public class DroneLoadoutScreen extends Screen {
     private void toggle(ItemStack stack, int flag) {
         int installed = DroneModules.of(stack);
         int active = DroneModules.activeOf(stack);
+        if (!DroneModules.supports(DroneModules.attackHull(stack), flag)) {
+            return;
+        }
         boolean wanted = !DroneModules.has(active, flag);
         if (wanted && !DroneModules.isSatisfied(active | flag, flag)) {
             return;
@@ -945,7 +954,7 @@ public class DroneLoadoutScreen extends Screen {
         active = DroneModules.pruneUnsatisfied(active);
         DroneModules.setOff(stack, installed & ~active);
         ClientPacketDistributor.sendToServer(
-                new DroneLoadoutPayload(this.hand == InteractionHand.OFF_HAND, flag, wanted));
+                new DroneLoadoutPayload(this.hand == InteractionHand.OFF_HAND, flag, wanted, false));
     }
 
     /**
@@ -959,7 +968,7 @@ public class DroneLoadoutScreen extends Screen {
      * <p>顶点绕向必须是左上 → 左下 → 右下 → 右上（和原版 {@code ColoredRectangleRenderState}
      * 一致）：GUI 管线默认开背面剔除，绕反了整批四边形会被剔掉，表现就是线/块全看不见。
      */
-    private static final class QuadBatch implements GuiElementRenderState {
+    static final class QuadBatch implements GuiElementRenderState {
         private final Matrix3x2f pose;
         @Nullable
         private final ScreenRectangle scissor;

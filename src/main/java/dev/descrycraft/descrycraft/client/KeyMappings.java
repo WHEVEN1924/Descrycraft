@@ -13,6 +13,14 @@ public final class KeyMappings {
     public static final KeyMapping.Category CATEGORY =
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(Descrycraft.MOD_ID, "drone"));
 
+    public static final KeyMapping FIT = new KeyMapping(
+            "key.descrycraft.fit", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_B, CATEGORY);
+
+    public static final KeyMapping GIMBAL = new KeyMapping(
+            "key.descrycraft.gimbal", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_LALT, CATEGORY);
+
     public static final KeyMapping LINK = new KeyMapping(
             "key.descrycraft.link",
             KeyConflictContext.IN_GAME,

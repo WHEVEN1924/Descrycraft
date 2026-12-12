@@ -21,26 +21,19 @@ import java.util.List;
  */
 public final class DroneModules {
 
-    /** Fitting bay: unlocks the rest. Nothing else can be installed without it. */
-    public static final int CUSTOMIZATION = 1;
-    /** Warhead: unlocks the charge attack. */
-    public static final int ATTACK = 2;
+    /** Legacy save only. Bit 1 was the old mount, bit 2 identifies converted drone stacks. */
+    public static final int LEGACY_ATTACK = 2;
     /** Signal booster, first tier: thirty-two more blocks of link. */
     public static final int SIGNAL_MK1 = 4;
     /** Signal booster, second tier: another thirty-two. Needs {@link #SIGNAL_MK1} fitted first. */
     public static final int SIGNAL_MK2 = 8;
     /** Governor removal: raises the cruise ceiling to the speed module's target. */
     public static final int SPEED = 16;
-    /**
-     * Recon package: widens the cone and the reach the drone scans with.
-     *
-     * <p>Deliberately a gate rather than a convenience: the two boards that consume what the drone
-     * sees are useless on a short-sighted airframe, so this sits in front of both of them.
-     */
+    /** Optional range and field-of-view upgrade. */
     public static final int RECON_BOOST = 32;
-    /** Radar: tells the owner when hostiles - and players - are closing in. Needs {@link #RECON_BOOST}. */
+    /** Radar: tells the owner when hostiles - and players - are closing in. */
     public static final int ALERT_RADAR = 64;
-    /** Container scanner: marks chests, barrels and the like on the owner's screen. Needs {@link #RECON_BOOST}. */
+    /** Container scanner: marks chests, barrels and the like on the owner's screen. */
     public static final int CONTAINER_MARKER = 128;
     /**
      * Follow package: the drone flies the owner's own trail instead of hovering where it was left.
@@ -50,6 +43,22 @@ public final class DroneModules {
      */
     public static final int FOLLOW = 256;
 
+    public static final int GIMBAL = 512;
+    public static final int HIGH_EXPLOSIVE = 1024;
+    public static final int SMOKE = 2048;
+    public static final int PAYLOADS = HIGH_EXPLOSIVE | SMOKE;
+    public static final int RECON_ONLY = GIMBAL | RECON_BOOST | ALERT_RADAR | CONTAINER_MARKER;
+
+    public static boolean supports(boolean attack, int flag) {
+        return Integer.bitCount(flag) == 1 && has(ALL, flag) && !has(flag, attack ? RECON_ONLY : PAYLOADS);
+    }
+
+    public static int running(int installed, int off, boolean attack) {
+        int active = installed & ALL & ~off & (attack ? ~RECON_ONLY : ~PAYLOADS);
+        // Malformed old stacks never combine effects.
+        return has(active, SMOKE) ? active & ~HIGH_EXPLOSIVE : active;
+    }
+
     /**
      * Every bit this build knows about.
      *
@@ -57,7 +66,7 @@ public final class DroneModules {
      * client, and the drone's tooltip walks the fitted bits. Both used to spell the flags out by
      * hand, which silently drops a new module the moment one is added - so they read this instead.
      */
-    public static final int ALL = CUSTOMIZATION | ATTACK | SIGNAL_MK1 | SIGNAL_MK2 | SPEED
+    public static final int ALL = PAYLOADS | GIMBAL | SIGNAL_MK1 | SIGNAL_MK2 | SPEED
             | RECON_BOOST | ALERT_RADAR | CONTAINER_MARKER | FOLLOW;
 
     /**
@@ -68,8 +77,8 @@ public final class DroneModules {
      * lookup below. It matches the creative tab's order, so a drone's tooltip lists its modules in
      * the same sequence the player picked them up in.
      */
-    public static final int[] FLAGS = {CUSTOMIZATION, RECON_BOOST, CONTAINER_MARKER, ALERT_RADAR,
-            SIGNAL_MK1, SIGNAL_MK2, SPEED, FOLLOW, ATTACK};
+    public static final int[] FLAGS = {HIGH_EXPLOSIVE, SMOKE, GIMBAL, RECON_BOOST, CONTAINER_MARKER, ALERT_RADAR,
+            SIGNAL_MK1, SIGNAL_MK2, SPEED, FOLLOW};
 
     private DroneModules() {
     }
@@ -77,7 +86,16 @@ public final class DroneModules {
     /** {@return the mask of modules fitted to the given drone stack, or zero if it is bare} */
     public static int of(ItemStack stack) {
         Integer mask = stack.get(ModDataComponents.DRONE_MODULES.get());
-        return mask == null ? 0 : mask;
+        return mask == null ? 0 : mask & ALL;
+    }
+
+    public static boolean isDrone(ItemStack stack) {
+        return stack.getItem() instanceof ReconDroneItem;
+    }
+
+    public static boolean attackHull(ItemStack stack) {
+        Integer stored = stack.get(ModDataComponents.DRONE_MODULES.get());
+        return stack.is(ModItems.ATTACK_DRONE.get()) || (stored != null && has(stored, LEGACY_ATTACK));
     }
 
     /**
@@ -95,7 +113,7 @@ public final class DroneModules {
 
     /** {@return the modules actually running: fitted, minus the ones switched off} */
     public static int activeOf(ItemStack stack) {
-        return of(stack) & ~offOf(stack);
+        return running(of(stack), offOf(stack), attackHull(stack));
     }
 
     /**
@@ -105,7 +123,11 @@ public final class DroneModules {
      * identical stacks - storing an explicit zero would make them differ, and stacks that differ
      * refuse to merge in an inventory.
      */
-    public static void set(ItemStack stack, int mask) {
+    private static void set(ItemStack stack, int mask) {
+        mask &= ALL;
+        if (stack.is(ModItems.RECON_DRONE.get()) && attackHull(stack)) {
+            mask |= LEGACY_ATTACK;
+        }
         if (mask == 0) {
             stack.remove(ModDataComponents.DRONE_MODULES.get());
         } else {
@@ -114,11 +136,31 @@ public final class DroneModules {
     }
 
     public static void install(ItemStack stack, int flag) {
-        set(stack, of(stack) | flag);
+        if (supports(attackHull(stack), flag) && !(has(flag, PAYLOADS) && has(of(stack), PAYLOADS))) {
+            set(stack, of(stack) | flag);
+        }
+    }
+
+    public static boolean canRemove(int installed, int flag) {
+        return Integer.bitCount(flag) == 1 && has(ALL, flag) && has(installed, flag)
+                && !(flag == SIGNAL_MK1 && has(installed, SIGNAL_MK2));
+    }
+
+    public static ItemStack remove(ItemStack stack, int flag) {
+        if (!isDrone(stack) || stack.getCount() != 1 || !canRemove(of(stack), flag)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack board = moduleStack(flag);
+        if (!board.isEmpty()) {
+            set(stack, of(stack) & ~flag);
+            setOff(stack, offOf(stack) & of(stack));
+        }
+        return board;
     }
 
     /** Writes the switched-off mask; zero clears the component, for the same reason as {@link #set}. */
     public static void setOff(ItemStack stack, int mask) {
+        mask &= ALL;
         if (mask == 0) {
             stack.remove(ModDataComponents.DRONE_MODULES_OFF.get());
         } else {
@@ -130,9 +172,9 @@ public final class DroneModules {
         return (mask & flag) != 0;
     }
 
-    /** {@return a fresh recon drone item carrying the given loadout} */
-    public static ItemStack droneStack(int mask) {
-        ItemStack stack = new ItemStack(ModItems.RECON_DRONE.get());
+    /** {@return a fresh drone item carrying the given loadout} */
+    public static ItemStack droneStack(int mask, boolean attack) {
+        ItemStack stack = new ItemStack(attack ? ModItems.ATTACK_DRONE.get() : ModItems.RECON_DRONE.get());
         set(stack, mask);
         return stack;
     }
@@ -140,8 +182,9 @@ public final class DroneModules {
     /** {@return the item that installs the given single-bit flag, or an empty stack} */
     public static ItemStack moduleStack(int flag) {
         return switch (flag) {
-            case CUSTOMIZATION -> new ItemStack(ModItems.CUSTOMIZATION_MODULE.get());
-            case ATTACK -> new ItemStack(ModItems.ATTACK_MODULE.get());
+            case HIGH_EXPLOSIVE -> new ItemStack(ModItems.HIGH_EXPLOSIVE.get());
+            case SMOKE -> new ItemStack(ModItems.SMOKE.get());
+            case GIMBAL -> new ItemStack(ModItems.GIMBAL_MODULE.get());
             case SIGNAL_MK1 -> new ItemStack(ModItems.SIGNAL_MODULE_MK1.get());
             case SIGNAL_MK2 -> new ItemStack(ModItems.SIGNAL_MODULE_MK2.get());
             case SPEED -> new ItemStack(ModItems.SPEED_MODULE.get());

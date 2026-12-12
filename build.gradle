@@ -23,6 +23,9 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            if (project.hasProperty('descrycraftSmokeTest')) {
+                gameDirectory = file('build/server-smoke')
+            }
         }
     }
 
@@ -60,4 +63,11 @@ neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+if (project.hasProperty('descrycraftSmokeTest')) {
+    sourceSets.main.java.srcDir("tools/server-check")
+    tasks.named('runServer') {
+        standardInput = System.in
+    }
 }

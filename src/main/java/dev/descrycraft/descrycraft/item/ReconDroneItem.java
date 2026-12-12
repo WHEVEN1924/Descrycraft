@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
@@ -27,14 +28,19 @@ import java.util.function.Consumer;
 
 public class ReconDroneItem extends Item {
 
+    @Override
+    public Component getName(ItemStack stack) {
+        return DroneModules.attackHull(stack) ? Component.translatable("item.descrycraft.attack_drone") : super.getName(stack);
+    }
+
     public ReconDroneItem(Properties properties) {
         super(properties);
     }
 
     /** {@return the pack fitted to the given drone item, or an empty stack} */
     public static ItemStack batteryOf(ItemStack drone) {
-        ItemStack battery = drone.get(ModDataComponents.DRONE_BATTERY.get());
-        return battery == null ? ItemStack.EMPTY : battery;
+        ItemStackTemplate battery = drone.get(ModDataComponents.DRONE_BATTERY.get());
+        return battery == null ? ItemStack.EMPTY : battery.create();
     }
 
     /**
@@ -48,7 +54,7 @@ public class ReconDroneItem extends Item {
         if (battery.isEmpty()) {
             drone.remove(ModDataComponents.DRONE_BATTERY.get());
         } else {
-            drone.set(ModDataComponents.DRONE_BATTERY.get(), battery.copyWithCount(1));
+            drone.set(ModDataComponents.DRONE_BATTERY.get(), ItemStackTemplate.fromNonEmptyStack(battery, 1));
         }
     }
 
@@ -78,7 +84,8 @@ public class ReconDroneItem extends Item {
                         net.minecraft.network.chat.Component.translatable("message.descrycraft.limit"));
                 return InteractionResult.FAIL;
             }
-            ReconDroneEntity drone = ModEntities.RECON_DRONE.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+            ReconDroneEntity drone = (DroneModules.attackHull(context.getItemInHand())
+                    ? ModEntities.ATTACK_DRONE.get() : ModEntities.RECON_DRONE.get()).create(level, EntitySpawnReason.SPAWN_ITEM_USE);
             if (drone == null) {
                 return InteractionResult.FAIL;
             }
@@ -87,6 +94,7 @@ public class ReconDroneItem extends Item {
             drone.setOwner(player);
             // Whatever was fitted at the bench flies with it.
             drone.setModules(DroneModules.of(context.getItemInHand()));
+            drone.setModulesOff(DroneModules.offOf(context.getItemInHand()));
             drone.setBattery(batteryOf(context.getItemInHand()));
             drone.setDeltaMovement(Vec3.ZERO);
             level.addFreshEntity(drone);
@@ -194,8 +202,10 @@ public class ReconDroneItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> builder, TooltipFlag flag) {
-        builder.accept(Component.translatable("item.descrycraft.recon_drone.desc")
-                .withStyle(ChatFormatting.GRAY));
+        var role = DroneModules.attackHull(stack)
+                ? Component.translatable("tooltip.descrycraft.attack_role", Component.keybind("key.descrycraft.fit"))
+                : Component.translatable("item.descrycraft.recon_drone.desc");
+        builder.accept(role.withStyle(ChatFormatting.GRAY));
 
         int mask = DroneModules.of(stack);
         int active = DroneModules.activeOf(stack);

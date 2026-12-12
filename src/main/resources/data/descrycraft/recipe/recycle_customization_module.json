@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "M"
+  ],
+  "key": {
+    "M": "descrycraft:customization_module"
+  },
+  "result": {
+    "id": "descrycraft:drone_chassis",
+    "count": 1
+  }
+}

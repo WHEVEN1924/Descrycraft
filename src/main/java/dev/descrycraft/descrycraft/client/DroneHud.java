@@ -9,6 +9,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -137,9 +140,30 @@ public final class DroneHud {
         return (r << 16) | (g << 8) | b;
     }
 
+    private static long dropoutStart;
+    private static double dropoutStrength;
+
+    static void beginDropout(double strength) {
+        dropoutStart = System.currentTimeMillis();
+        dropoutStrength = strength;
+    }
+
+    static void clearDropout() {
+        dropoutStrength = 0.0D;
+    }
+
     public static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!DroneController.isLinked() || minecraft.gui.hud.isHidden() || minecraft.level == null) {
+        if (minecraft.gui.hud.isHidden() || minecraft.level == null) {
+            return;
+        }
+        if (!DroneController.isLinked()) {
+            long now = System.currentTimeMillis();
+            long elapsed = now - dropoutStart;
+            if (dropoutStrength > 0.0D && elapsed >= 0 && elapsed < 320 && minecraft.gui.screen() == null) {
+                drawStatic(graphics, graphics.guiWidth(), graphics.guiHeight(),
+                        dropoutStrength * (1.0D - elapsed / 320.0D), now);
+            }
             return;
         }
         Entity entity = minecraft.level.getEntity(DroneController.getLinkedId());
@@ -170,7 +194,7 @@ public final class DroneHud {
         }
 
         double range = minecraft.player == null ? 0.0D : Math.sqrt(drone.distanceToSqr(minecraft.player));
-        double breakup = DroneSignal.amount(drone, range);
+        double breakup = DroneSignal.visualLoss(drone, range);
 
         // The snow goes down first so the visor stays readable on top of it. Losing the picture is
         // the point; losing the readouts would just be annoying.
@@ -183,12 +207,12 @@ public final class DroneHud {
         }
         // 读数与按键条可以单独关掉：截图时留着准星和边框就够，四行数字和提示条反而碍事。
         if (showTelemetry) {
-            drawTelemetry(graphics, minecraft.font, drone, range, millis);
+            drawTelemetry(graphics, minecraft.font, drone, range);
         }
         if (showHints) {
-        drawHints(graphics, minecraft.font, width, height,
-                drone.hasModule(DroneModules.ATTACK) ? chargeKeys(minecraft) : null,
-                drone.hasModule(DroneModules.SPEED));
+            drawHints(graphics, minecraft.font, width, height,
+                    drone.isAttackDrone() && drone.hasBattery() ? chargeKeys(minecraft) : null,
+                    drone.hasModule(DroneModules.GIMBAL));
         }
         if (breakup >= 1.0D) {
             // 没电池也会把画面糊死，但那时候说"信号丢失"是错的：信号好得很，缺的是电。
@@ -544,67 +568,113 @@ public final class DroneHud {
 
     // ------------------------------------------------------------------ telemetry
 
-    /** The only text on the visor: X, Y, range back to the operator and remaining hit points. */
-    private static void drawTelemetry(GuiGraphicsExtractor graphics, Font font, ReconDroneEntity drone,
-                                      double range, long millis) {
-        String labelX = Component.translatable("hud.descrycraft.axis_x").getString();
-        String labelY = Component.translatable("hud.descrycraft.axis_y").getString();
-        String labelR = Component.translatable("hud.descrycraft.range").getString();
-        String labelH = Component.translatable("hud.descrycraft.health").getString();
-        String labelB = Component.translatable("hud.descrycraft.battery").getString();
+    private static final String[] CARDINALS = {"N", "E", "S", "W"};
+    private static double clearance = -1;
+    private static double speed;
+    private static double climb;
+    private static int sampledId = -1;
+    private static Vec3 previous;
 
-        String valueX = format(drone.getX());
-        String valueY = format(drone.getY());
-        String valueR = format(range);
-        float health = drone.getHealth();
-        String valueH = whole(health) + " / " + whole(ReconDroneEntity.MAX_HEALTH);
-
-        // 电量单位就是百分点，所以这个数字不需要换算，直接印出来就是设计里说的那个数。
-        boolean hasBattery = drone.hasBattery();
-        int charge = drone.batteryCharge();
-        String valueB = hasBattery
-                ? charge + "%"
-                : Component.translatable("hud.descrycraft.battery_none").getString();
-        int chargeColour = !hasBattery ? TEXT_DIM : charge > 50 ? CYAN : charge > 20 ? AMBER : HURT;
-
-        int lineHeight = 11;
-        int padding = 9;
-        int labelWidth = Math.max(Math.max(font.width(labelX), font.width(labelY)),
-                Math.max(Math.max(font.width(labelR), font.width(labelH)), font.width(labelB)));
-        int valueWidth = Math.max(Math.max(font.width(valueX), font.width(valueY)),
-                Math.max(Math.max(font.width(valueR), font.width(valueH)), font.width(valueB)));
-
-        int panelX = 12;
-        int panelY = 12;
-        int panelWidth = padding * 2 + labelWidth + 10 + valueWidth;
-        // 五行文字，外加底部一条电量条。
-        int panelHeight = lineHeight * 5 + 11 + 5;
-
-        graphics.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, PANEL);
-        // Live pulse on the accent bar so a parked drone still reads as "on".
-        boolean blink = (millis / 600L) % 2L == 0L;
-        graphics.fill(panelX, panelY, panelX + 2, panelY + panelHeight, blink ? CYAN : CYAN_DIM);
-
-        int textX = panelX + padding;
-        int valueRight = panelX + panelWidth - padding;
-        int textY = panelY + 6;
-
-        row(graphics, font, labelX, valueX, textX, valueRight, textY, TEXT_DIM, TEXT);
-        row(graphics, font, labelY, valueY, textX, valueRight, textY + lineHeight, TEXT_DIM, TEXT);
-        row(graphics, font, labelR, valueR, textX, valueRight, textY + lineHeight * 2, TEXT_DIM,
-                range > linkWarn(drone) ? AMBER : CYAN);
-        row(graphics, font, labelH, valueH, textX, valueRight, textY + lineHeight * 3, TEXT_DIM,
-                health <= ReconDroneEntity.MAX_HEALTH * 0.3F ? HURT : CYAN);
-        row(graphics, font, labelB, valueB, textX, valueRight, textY + lineHeight * 4, TEXT_DIM,
-                chargeColour);
-
-        // 数字给准确值，条给一眼可读的量。没有电池时只留一条空槽，不做假填充。
-        int barTop = panelY + panelHeight - 6;
-        graphics.fill(textX, barTop, valueRight, barTop + 2, 0x33FFFFFF);
-        if (hasBattery) {
-            int filled = (valueRight - textX) * charge / ReconDroneEntity.BATTERY_FULL;
-            graphics.fill(textX, barTop, textX + filled, barTop + 2, chargeColour);
+    /** Sample once per tick. A downward trace works under roofs as well as outdoors. */
+    static void sampleFlight() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!showTelemetry || !DroneController.isLinked()
+                || !(mc.getCameraEntity() instanceof ReconDroneEntity drone)) {
+            previous = null;
+            return;
         }
+        Vec3 now = drone.position();
+        Vec3 delta = previous != null && sampledId == drone.getId() ? now.subtract(previous) : Vec3.ZERO;
+        speed = delta.length() * 20;
+        climb = delta.y * 20;
+        previous = now;
+        sampledId = drone.getId();
+        var ground = drone.level().clip(new ClipContext(now, now.add(0, -256, 0),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, drone));
+        clearance = ground.getType() == HitResult.Type.MISS ? -1 : now.y - ground.getLocation().y;
+    }
+
+    private static void drawTelemetry(GuiGraphicsExtractor g, Font font, ReconDroneEntity drone, double range) {
+        int width = g.guiWidth(), height = g.guiHeight(), cx = width / 2;
+        boolean compact = width < 390 || height < 210;
+        int accent = drone.isAttackDrone() ? AMBER : CYAN;
+        DroneOptics optics = DroneController.optics();
+        int charge = drone.batteryCharge();
+        int seconds = charge * ReconDroneEntity.BATTERY_DRAIN_TICKS / 20;
+        int bars = (int) Math.round(5 * Math.max(0, 1 - DroneSignal.amount(drone, range)));
+        String mode = translate(!drone.isAttackDrone() ? "hud.descrycraft.recon"
+                : drone.hasModule(DroneModules.SMOKE) ? "hud.descrycraft.smoke"
+                : drone.hasModule(DroneModules.HIGH_EXPLOSIVE) ? "hud.descrycraft.he" : "hud.descrycraft.air");
+        String battery = drone.hasBattery() ? charge + "%" : translate("hud.descrycraft.battery_none");
+        String clock = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
+        String powerText = compact ? battery : battery + "  " + clock;
+        int right = width - 16;
+        int batteryLeft = right - font.width(powerText);
+        int colour = charge <= 10 ? HURT : charge <= 25 ? AMBER : accent;
+        g.fill(12, 12, width - 12, 29, PANEL);
+        g.fill(12, 12, 14, 29, accent);
+        g.text(font, mode, 18, 16, accent, false);
+        int linkX = 24 + font.width(mode);
+        for (int i = 0; i < 5; i++) {
+            int x = linkX + 4 * i;
+            g.fill(x, 23 - i * 2, x + 3, 26, i < bars ? (bars < 3 ? AMBER : accent) : 0x554B6470);
+        }
+        g.text(font, powerText, batteryLeft, 16, colour, false);
+        g.fill(batteryLeft, 26, right, 27, 0x44FFFFFF);
+        g.fill(batteryLeft, 26, batteryLeft + (right - batteryLeft) * charge / 100, 27, colour);
+
+        // North is -Z in Minecraft. The tape follows the optical axis, including free look.
+        int heading = Math.floorMod(Math.round(drone.getYRot() + optics.yaw()) + 180, 360);
+        String bearing = String.format(Locale.ROOT, "%03d°", heading);
+        g.text(font, bearing, cx - font.width(bearing) / 2, 16, TEXT, false);
+        int half = Math.min(82, Math.min(cx - linkX - 24, batteryLeft - cx - 6));
+        for (int offset = -half / 2; offset <= half / 2; offset++) {
+            int degree = Math.floorMod(heading + offset, 360);
+            if (degree % 5 != 0 || Math.abs(offset) < 10) continue;
+            int x = cx + offset * 2;
+            if (degree % 90 == 0) {
+                g.text(font, CARDINALS[degree / 90], x - 3, 16, accent, false);
+            } else {
+                g.fill(x, degree % 15 == 0 ? 17 : 21, x + 1, 25, TEXT_DIM);
+            }
+        }
+        String distance = translate("hud.descrycraft.range") + " " + whole((float) range) + " m";
+        String health = translate("hud.descrycraft.health") + " " + whole(drone.getHealth());
+        readout(g, font, 14, 33, distance, range >= linkWarn(drone) ? AMBER : TEXT);
+        readout(g, font, right - font.width(health), 33, health,
+                drone.getHealth() < ReconDroneEntity.MAX_HEALTH * 0.3 ? HURT : TEXT);
+        if (!compact) {
+            String xyz = "XYZ  " + drone.getBlockX() + "  " + drone.getBlockY() + "  " + drone.getBlockZ();
+            readout(g, font, cx - font.width(xyz) / 2, 33, xyz, TEXT);
+        }
+        int y = height / 2 - 5;
+        String velocity = translate("hud.descrycraft.speed") + " " + format(speed) + " m/s";
+        String agl = translate("hud.descrycraft.agl") + " " + (clearance < 0 ? "—" : format(clearance) + " m");
+        readout(g, font, 14, y, velocity, accent);
+        readout(g, font, right - font.width(agl), y, agl, accent);
+        if (!compact) {
+            String vertical = String.format(Locale.ROOT, "V/S  %+.1f", climb);
+            readout(g, font, right - font.width(vertical), y + 15, vertical, TEXT);
+        }
+        if (drone.hasModule(DroneModules.GIMBAL)) {
+            String lens = translate("hud.descrycraft.lens") + "  " + optics.magnification() + "×  "
+                    + Math.round(-Math.clamp(drone.getXRot() + optics.pitch(), -90F, 90F)) + "°";
+            readout(g, font, 14, y + 15, lens, TEXT);
+        }
+        // Split horizon leaves the reticle unobstructed.
+        double bank = Math.toRadians(drone.getBank(1F) + drone.flightBank(1F) + drone.getRoll(1F));
+        int horizon = height / 2 - Math.round(Math.clamp(drone.getXRot() + optics.pitch(), -36F, 36F));
+        for (int i = 12; i < (compact ? 23 : 40); i++) {
+            int dx = (int) Math.round(i * Math.cos(bank));
+            int dy = (int) Math.round(i * Math.sin(bank));
+            g.fill(cx + dx, horizon + dy, cx + dx + 1, horizon + dy + 1, accent);
+            g.fill(cx - dx, horizon - dy, cx - dx + 1, horizon - dy + 1, accent);
+        }
+    }
+
+    private static void readout(GuiGraphicsExtractor g, Font font, int x, int y, String text, int colour) {
+        g.fill(x - 3, y - 2, x + font.width(text) + 3, y + 10, PANEL);
+        g.text(font, text, x, y, colour, false);
     }
 
     /**
@@ -626,12 +696,6 @@ public final class DroneHud {
         graphics.fill(x - 1, y - 1, x + barWidth + 1, y + barHeight + 1, PANEL);
         graphics.fill(x, y, x + barWidth, y + barHeight, CYAN_FAINT);
         graphics.fill(x, y, x + Math.round(barWidth * progress), y + barHeight, AMBER);
-    }
-
-    private static void row(GuiGraphicsExtractor graphics, Font font, String label, String value,
-                            int labelX, int valueRight, int y, int labelColor, int valueColor) {
-        graphics.text(font, label, labelX, y, labelColor, false);
-        graphics.text(font, value, valueRight - font.width(value), y, valueColor, false);
     }
 
     private static String format(double value) {
@@ -664,7 +728,7 @@ public final class DroneHud {
      * drone, and it should not be discovered by accident.
      */
     private static void drawHints(GuiGraphicsExtractor graphics, Font font, int width, int height,
-                                  String chargeKeys, boolean hasSpeedModule) {
+                                  String chargeKeys, boolean hasGimbal) {
         List<Hint> hints = new ArrayList<>();
         hints.add(new Hint("[" + key(KeyMappings.LINK) + "] " + translate("hud.descrycraft.disconnect"), TEXT_DIM));
         hints.add(new Hint("[" + key(KeyMappings.THROW) + "] " + translate("hud.descrycraft.throw"), TEXT_DIM));
@@ -673,6 +737,9 @@ public final class DroneHud {
             hints.add(new Hint("[" + chargeKeys + "] " + translate("hud.descrycraft.charge"), HURT));
             hints.add(new Hint("[" + key(KeyMappings.DETONATE) + "] "
                     + translate("hud.descrycraft.detonate"), HURT));
+        }
+        if (hasGimbal) {
+            hints.add(new Hint("[" + key(KeyMappings.GIMBAL) + "] " + translate("hud.descrycraft.optics"), CYAN));
         }
         hints.add(new Hint("[WASD] " + translate("hud.descrycraft.move"), TEXT_DIM));
         hints.add(new Hint("[SPACE/SHIFT] " + translate("hud.descrycraft.altitude"), TEXT_DIM));

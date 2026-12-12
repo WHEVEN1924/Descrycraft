@@ -1,18 +1,18 @@
 # Descrycraft
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62b47a?style=flat-square)
-![NeoForge](https://img.shields.io/badge/NeoForge-21.1.251-e8a33d?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.3-62b47a?style=flat-square)
+![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.115-e8a33d?style=flat-square)
 
 ## 导航
 
 - [README.md](README.md) — English
 - [README.zh-Hans.md](README.zh-Hans.md) — 简体中文
 
-针对 Minecraft 1.21.1 + NeoForge 的监视工具集 —— 可部署的远程摄像与模块化侦查无人机。此 README 以侦查无人机（参考实现）为主。
+针对 Minecraft 26.3 + NeoForge 的监视工具集 —— 可部署的远程摄像与模块化侦查无人机。此 README 以侦查无人机（参考实现）为主。
 
 ![无人机预览](docs/drone-preview.png)
 
-巡航灯为青色。武装上膛与自爆倒计时期间，全部发光件切换到红色警报贴图：
+侦查型使用青色灯光，自爆型使用红色灯光。
 
 <p align="center">
   <img src="docs/drone-preview-blue.png" alt="巡航灯，青色" width="49%">
@@ -33,7 +33,7 @@
 - 标记：锥形视野内且有直视的生物由服务端标记，客户端负责渲染。
 - 模块：通过 Module Workbench 安装（Recon Boost、Container Marker、Alert Radar、Signal 等）。
 - 电池：**没装电池就没有可用画面**——画面全糊、方向无法操控，模块也一律不生效。电量附着在物品上。
-- 攻击：可选武装（一次性）；爆炸与伤害在服务端校验与处理。
+- 侦查型与自爆型分别合成，不能通过插件切换机型。
 - 客户端视觉：信号模糊、HUD；着色器位于 `assets/descrycraft/shaders/`。
 
 ## 默认按键（可重绑定）
@@ -46,10 +46,9 @@
 - R — 召回无人机
 - W A S D / 空格 / Shift — 飞行控制
 - C — 翻滚（点按：一圈；长按：连续旋转）
-- 冲刺（飞行时 + Attack Module）— 冲锋攻击
-- X（飞行时 + Attack Module）— 引爆战斗装置
+- 侦查型安装光学云台后，按住左 Alt 自由观察，松开回正。滚轮切换 1×、2×、4×、8×。
 
-按键可在 Options → Controls → Recon Drone 中修改。
+按键可在 Options → Controls → Drones 中修改。
 
 ## 命令
 
@@ -60,15 +59,15 @@
 
 在 Module Workbench 中：左槽放无人机，中央放板（board），右槽输出已装配的无人机。
 
-- **Drone Customization Module** — 开启装配槽（必需）
-- **Recon Boost Module** — 扩大扫描锥与距离，并解锁依赖它的板
+- **光学云台** — 改善侦查图传，支持独立观察和变焦
+- **Recon Boost Module** — 扩大扫描锥与距离
 - **Container Marker Module** — 标记附近容器
 - **Alert Radar Module** — 在拥有者周围警告生物与玩家
 - **Signal Module I / II** — 扩展链距（每级 +32）
-- **Attack Module** — 允许冲锋攻击与引爆
+- **跟随插件** — 无人驾驶时跟随玩家
 - **Governor Removal Module** — 提高巡航上限
 
-模块前置条件由工作台与服务端强制执行。
+两种机型都自带插槽。手持无人机、另一只手不拿电池时，潜行右键打开改装界面。左键开关，右键拆回背包。信号 II 需要信号 I。详见[机型与飞行仪表](docs/flight-overhaul.md)。
 
 ## 电池
 
@@ -100,7 +99,7 @@
 
 ## 构建与开发
 
-要求：JDK 21。
+要求：JDK 25。
 
 ```bash
 ./gradlew build         # 生成 build/libs/Descrycraft-<version>.jar
@@ -158,7 +157,7 @@ python tools/generate_textures.py
 
 ## 安装
 
-需要 **Minecraft 1.21.1** 并安装 **NeoForge** 加载器（21.1.x，构建基准为 21.1.251）。
+需要 **Minecraft 26.3** 并安装 **NeoForge** 加载器（26.3.x，构建基准为 26.3.0.115）。
 从 [Releases](https://github.com/WHEVEN1924/Descrycraft/releases) 下载
 `Descrycraft-<version>.jar` 放入 `mods` 文件夹即可。客户端与服务端都需要安装 NeoForge。
 

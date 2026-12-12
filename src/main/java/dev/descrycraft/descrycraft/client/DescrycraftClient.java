@@ -3,6 +3,9 @@ package dev.descrycraft.descrycraft.client;
 import dev.descrycraft.descrycraft.Descrycraft;
 import dev.descrycraft.descrycraft.network.DroneAlertPayload;
 import dev.descrycraft.descrycraft.network.DroneLinkPayload;
+import dev.descrycraft.descrycraft.network.ModNetwork;
+import dev.descrycraft.descrycraft.network.FitProgress;
+import dev.descrycraft.descrycraft.network.SmokePayload;
 import dev.descrycraft.descrycraft.network.DroneScanPayload;
 import dev.descrycraft.descrycraft.registry.ModEntities;
 import dev.descrycraft.descrycraft.registry.ModMenus;
@@ -17,6 +20,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -27,7 +31,9 @@ public final class DescrycraftClient {
         modBus.addListener(DescrycraftClient::registerRenderers);
         modBus.addListener(DescrycraftClient::registerReloadListeners);
         modBus.addListener(DescrycraftClient::registerKeys);
+        modBus.addListener(HeldDroneModel::register);
         modBus.addListener(DescrycraftClient::registerScreens);
+        modBus.addListener(DescrycraftClient::registerPipelines);
         modBus.addListener(DescrycraftClient::registerPayloads);
         modBus.addListener(DescrycraftClient::onConfigLoading);
         modBus.addListener(DescrycraftClient::onConfigReloading);
@@ -80,6 +86,12 @@ public final class DescrycraftClient {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.RECON_DRONE.get(), DroneRenderer::new);
+        event.registerEntityRenderer(ModEntities.ATTACK_DRONE.get(), DroneRenderer::new);
+    }
+
+    private static void registerPipelines(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(DroneSignal.PIPELINE);
+        event.registerPipeline(DroneNoise.PIPELINE);
     }
 
     /**
@@ -98,6 +110,8 @@ public final class DescrycraftClient {
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(KeyMappings.CATEGORY);
         event.register(KeyMappings.LINK);
+        event.register(KeyMappings.GIMBAL);
+        event.register(KeyMappings.FIT);
         event.register(KeyMappings.THROW);
         event.register(KeyMappings.RECALL);
         event.register(KeyMappings.ROLL);
@@ -110,7 +124,9 @@ public final class DescrycraftClient {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1")
+        event.registrar(ModNetwork.VERSION)
+                .playToClient(FitProgress.TYPE, FitProgress.STREAM_CODEC, FittingAnimation::receive)
+                .playToClient(SmokePayload.TYPE, SmokePayload.STREAM_CODEC, SmokeView::receive)
                 .playToClient(
                         DroneLinkPayload.TYPE,
                         DroneLinkPayload.STREAM_CODEC,

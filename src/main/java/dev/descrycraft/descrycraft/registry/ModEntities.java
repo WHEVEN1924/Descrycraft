@@ -14,7 +14,12 @@ public final class ModEntities {
             DeferredRegister.create(Registries.ENTITY_TYPE, Descrycraft.MOD_ID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<ReconDroneEntity>> RECON_DRONE =
-            ENTITY_TYPES.register("recon_drone", key -> EntityType.Builder
+            registerDrone("recon_drone");
+    public static final DeferredHolder<EntityType<?>, EntityType<ReconDroneEntity>> ATTACK_DRONE =
+            registerDrone("attack_drone");
+
+    private static DeferredHolder<EntityType<?>, EntityType<ReconDroneEntity>> registerDrone(String name) {
+        return ENTITY_TYPES.register(name, key -> EntityType.Builder
                     .<ReconDroneEntity>of(ReconDroneEntity::new, MobCategory.MISC)
                     .sized(0.8F, 0.45F)
                     .eyeHeight(0.3F)
@@ -23,6 +28,7 @@ public final class ModEntities {
                     .noSummon()
                     .fireImmune()
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+    }
 
     private ModEntities() {
     }

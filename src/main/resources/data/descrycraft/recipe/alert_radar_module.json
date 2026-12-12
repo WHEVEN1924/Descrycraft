@@ -7,15 +7,9 @@
     " R "
   ],
   "key": {
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "S": {
-      "item": "minecraft:sculk_sensor"
-    },
-    "A": {
-      "item": "minecraft:amethyst_shard"
-    }
+    "R": "minecraft:redstone",
+    "S": "minecraft:sculk_sensor",
+    "A": "minecraft:amethyst_shard"
   },
   "result": {
     "id": "descrycraft:alert_radar_module",

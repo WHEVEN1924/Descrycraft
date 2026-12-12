@@ -87,12 +87,13 @@ public class DroneRenderer extends EntityRenderer<ReconDroneEntity, DroneRenderS
         super.extractRenderState(entity, state, partialTick);
         state.yaw = Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
         state.pitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
-        state.bank = entity.getBank(partialTick);
+        state.bank = entity.getBank(partialTick) + entity.flightBank(partialTick);
+        state.pitch += entity.flightPitch(partialTick);
         state.roll = entity.getRoll(partialTick);
         state.hurt = entity.getHurtTime() > 0;
         // A charge has armed the warhead and a detonation is already counting down, so both show
         // the alarm sheet. Everything else stays on the cyan running lights.
-        state.glowRed = entity.isCharging() || entity.isDetonated();
+        state.glowRed = entity.isAttackDrone() || entity.isCharging() || entity.isDetonated();
         state.lightCoords = getPackedLightCoords(entity, partialTick);
         state.rig = DroneRig.of(entity, partialTick);
     }
@@ -131,7 +132,7 @@ public class DroneRenderer extends EntityRenderer<ReconDroneEntity, DroneRenderS
     }
 
     /** Submits each group's quads under its own rig transform, snapshotting the pose per group. */
-    private static void drawParts(PoseStack poseStack, SubmitNodeCollector collector,
+    static void drawParts(PoseStack poseStack, SubmitNodeCollector collector,
                                   Map<String, QuadCollection> parts, RenderType type,
                                   int light, int overlay, Map<String, Matrix4f> rig) {
         for (var entry : parts.entrySet()) {

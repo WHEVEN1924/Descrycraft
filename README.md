@@ -1,20 +1,19 @@
 # Descrycraft
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62b47a?style=flat-square)
-![NeoForge](https://img.shields.io/badge/NeoForge-21.1.251-e8a33d?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.3-62b47a?style=flat-square)
+![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.115-e8a33d?style=flat-square)
 
 ## Navigation
 
 - [README.md](README.md) — English
 - [README.zh-Hans.md](README.zh-Hans.md) — 简体中文
 
-Surveillance tools for Minecraft 1.21.1 + NeoForge — deployable remote cameras and a modular
+Surveillance tools for Minecraft 26.3 + NeoForge — deployable remote cameras and a modular
 recon drone. This README is about the drone, the reference implementation.
 
 ![The drone, four views](docs/drone-preview.png)
 
-Running lights are cyan. Arming the warhead and the detonation countdown switch every emissive
-part to the red alarm sheet:
+Recon drones have cyan lights. Attack drones have red lights.
 
 <p align="center">
   <img src="docs/drone-preview-blue.png" alt="Running lights, cyan" width="49%">
@@ -39,7 +38,7 @@ part to the red alarm sheet:
 - Modules: fitted at the Module Workbench (Recon Boost, Container Marker, Alert Radar, Signal, …).
 - Battery: a pack is required for a usable picture — without one the view is snow and no module
   runs. Charge lives on the item.
-- Attack: optional warhead (single use); blast and damage are validated and applied server-side.
+- Recon and attack drones are crafted separately. Boards cannot change the airframe.
 - Client visuals: signal blur, HUD; shaders live in `assets/descrycraft/shaders/`.
 
 ## Default controls
@@ -52,10 +51,9 @@ part to the red alarm sheet:
 - R — recall the drone
 - W A S D / Space / Shift — flight
 - C — roller (tap: one roll; hold: continuous spin)
-- Sprint while piloting, with an Attack Module — charge attack
-- X while piloting, with an Attack Module — detonate the warhead
+- With a recon gimbal, hold Left Alt to pan, release to center and scroll for 1×, 2×, 4× or 8×.
 
-Rebind under Options → Controls → Recon Drone.
+Rebind under Options → Controls → Drones.
 
 ## Commands
 
@@ -66,15 +64,15 @@ Rebind under Options → Controls → Recon Drone.
 
 At the bench: drone in the left slot, board in the middle, assembled drone out of the right.
 
-- **Drone Customization Module** — opens the bay (required)
-- **Recon Boost Module** — wider scan cone and range, and unlocks the boards that need it
+- **Optical Gimbal** — improved recon video, free look and variable magnification
+- **Recon Boost Module** — wider scan cone and range
 - **Container Marker Module** — marks nearby containers
 - **Alert Radar Module** — warns the owner about mobs and players
 - **Signal Module I / II** — +32 blocks of leash each
-- **Attack Module** — enables the charge attack and the warhead
+- **Follow Module** — follows the owner while unpiloted
 - **Governor Removal Module** — raises the cruise ceiling
 
-Prerequisites are enforced by the bench and by the server.
+Both hulls have built-in sockets. Sneak and use the drone with no battery in the other hand. Left click to toggle a board or right click to recover it. Remove Signal II before Signal I.
 
 ## Battery
 
@@ -109,7 +107,7 @@ Run the validators after changing a shader or a model.
 
 ## Build and development
 
-Requires JDK 21.
+Requires JDK 25.
 
 ```bash
 ./gradlew build         # build/libs/Descrycraft-<version>.jar
@@ -168,7 +166,7 @@ When adding a module, add its bit to `DroneModules.ALL` — otherwise it is stri
 
 ## Installation
 
-Requires **Minecraft 1.21.1** with the **NeoForge** loader (21.1.x, built against 21.1.251).
+Requires **Minecraft 26.3** with the **NeoForge** loader (26.3.x, built against 26.3.0.115).
 Drop `Descrycraft-<version>.jar` from [Releases](https://github.com/WHEVEN1924/Descrycraft/releases)
 into your `mods` folder. NeoForge must be installed on both client and server.
 

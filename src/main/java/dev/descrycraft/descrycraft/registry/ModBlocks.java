@@ -14,12 +14,12 @@ public final class ModBlocks {
 
     /** The bench the drone is opened up on. Metal, and heavy enough to need a pickaxe. */
     public static final DeferredBlock<ModuleWorkbenchBlock> MODULE_WORKBENCH =
-            BLOCKS.register("module_workbench", () -> new ModuleWorkbenchBlock(
+            BLOCKS.registerBlock("module_workbench", ModuleWorkbenchBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(3.5F, 6.0F)
                             .requiresCorrectToolForDrops()
-                            .sound(SoundType.METAL)));
+                            .sound(SoundType.METAL));
 
     private ModBlocks() {
     }

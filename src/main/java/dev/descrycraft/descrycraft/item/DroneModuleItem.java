@@ -35,20 +35,19 @@ public class DroneModuleItem extends Item {
         return this.requires;
     }
 
-    /**
-     * {@return whether this module fits a drone that already carries {@code installed}}
-     *
-     * <p>Both halves matter. The prerequisite check is what makes the customization module a real
-     * gate rather than a suggested first step, and the duplicate check is what keeps a second
-     * attack module from silently eating a slot it cannot use.
-     */
-    public boolean canInstallOn(int installed) {
-        return (installed & this.flag) == 0 && (installed & this.requires) == this.requires;
+    public boolean canInstallOn(ItemStack drone) {
+        int installed = DroneModules.of(drone);
+        return DroneModules.supports(DroneModules.attackHull(drone), this.flag)
+                && !(DroneModules.has(this.flag, DroneModules.PAYLOADS) && DroneModules.has(installed, DroneModules.PAYLOADS))
+                && (installed & this.flag) == 0 && (installed & this.requires) == this.requires;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> builder, TooltipFlag flag) {
+        if (DroneModules.has(this.flag, DroneModules.RECON_ONLY)) {
+            builder.accept(Component.translatable("tooltip.descrycraft.role_conflict").withStyle(ChatFormatting.GOLD));
+        }
         builder.accept(Component.translatable(this.getDescriptionId() + ".desc")
                 .withStyle(ChatFormatting.GRAY));
         // One line per prerequisite, named from the module items themselves. The old version

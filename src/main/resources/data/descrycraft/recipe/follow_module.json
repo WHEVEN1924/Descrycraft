@@ -7,15 +7,9 @@
     " A "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:amethyst_shard"
-    },
-    "L": {
-      "item": "minecraft:lead"
-    },
-    "C": {
-      "item": "minecraft:compass"
-    }
+    "A": "minecraft:amethyst_shard",
+    "L": "minecraft:lead",
+    "C": "minecraft:compass"
   },
   "result": {
     "id": "descrycraft:follow_module",

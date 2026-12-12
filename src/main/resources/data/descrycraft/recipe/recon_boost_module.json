@@ -7,15 +7,9 @@
     " A "
   ],
   "key": {
-    "G": {
-      "item": "minecraft:glass"
-    },
-    "S": {
-      "item": "minecraft:spyglass"
-    },
-    "A": {
-      "item": "minecraft:amethyst_shard"
-    }
+    "G": "minecraft:glass",
+    "S": "minecraft:spyglass",
+    "A": "minecraft:amethyst_shard"
   },
   "result": {
     "id": "descrycraft:recon_boost_module",

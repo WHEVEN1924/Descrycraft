@@ -56,6 +56,11 @@ public final class DroneMotorSound extends AbstractTickableSoundInstance {
     /** 驾驶舱模式：本地玩家的相机就在这架无人机上，声源与听者重合。 */
     private final boolean cockpit;
     private Vec3 lastPosition;
+    private float speed;
+
+    float speed() {
+        return speed;
+    }
 
     public DroneMotorSound(ReconDroneEntity drone, boolean cockpit) {
         super(ModSounds.DRONE_MOTOR.get(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
@@ -125,6 +130,9 @@ public final class DroneMotorSound extends AbstractTickableSoundInstance {
 
         float targetVolume = Mth.lerp(speed, IDLE_VOLUME, CRUISE_VOLUME);
         float targetPitch = Mth.lerp(speed, IDLE_PITCH, CRUISE_PITCH);
+        float load = Math.min(1.0F, Math.abs(speed - this.speed) * 8.0F);
+        this.speed = speed;
+        targetPitch += 0.13F * load;
         if (this.drone.isCharging()) {
             targetVolume = CHARGE_VOLUME;
             targetPitch = CHARGE_PITCH;

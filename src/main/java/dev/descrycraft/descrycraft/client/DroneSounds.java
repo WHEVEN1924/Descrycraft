@@ -68,6 +68,10 @@ public final class DroneSounds {
                 DroneMotorSound sound = new DroneMotorSound(drone, cockpit);
                 MOTORS.put(drone.getId(), sound);
                 minecraft.getSoundManager().play(sound);
+                if (cockpit) {
+                    minecraft.getSoundManager().play(new FlightSound(sound, drone, true));
+                    minecraft.getSoundManager().play(new FlightSound(sound, drone, false));
+                }
             }
         }
     }

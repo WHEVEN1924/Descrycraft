@@ -9,7 +9,7 @@ This page groups the gameplay-facing information that was previously embedded in
 
 ## Recon drone overview
 
-The drone is the reference implementation of the mod: a deployable, flyable camera with a 64-block leash, remote link, module support, and optional combat functionality.
+The drone is the reference implementation of the mod: a deployable, flyable camera with a 64-block leash, remote link, module support, and a dedicated recon loadout.
 
 ## Controls
 
@@ -21,8 +21,7 @@ The drone is the reference implementation of the mod: a deployable, flyable came
 - R — recall drone
 - W A S D / Space / Shift — fly
 - C — roller (tap = full roll, hold = continuous spin)
-- Sprint while piloting and with an Attack Module — charge attack
-- X while piloting and with an Attack Module — detonate warhead
+- With a recon gimbal, hold Left Alt to pan, release to center and scroll for 1×, 2×, 4× or 8×.
 
 ## Commands
 
@@ -37,14 +36,18 @@ The Module Workbench accepts a drone in the left slot, a board in the middle slo
 
 | Module | Requires | Effect |
 | --- | --- | --- |
-| Drone Customization Module | — | Required to open the fitting bay and install other modules |
-| Recon Boost Module | Customization Module | Widens the scan cone and reach; also gates the next two boards |
-| Container Marker Module | Customization + Recon Boost | Marks nearby containers on the owner's screen |
-| Alert Radar Module | Customization + Recon Boost | Warns of nearby creatures and players |
-| Signal Module I | Customization Module | Adds 32 blocks to the leash |
-| Signal Module II | Customization + Signal I | Adds another 32 blocks |
-| Governor Removal Module | Customization Module | Raises the cruise ceiling |
-| Attack Module | Customization Module | Enables charge attack and warhead detonation |
+| High Explosive | Attack drone | 80 base damage within 3 blocks |
+| Smoke | Attack drone | Dense smoke for 15 seconds without damage |
+| Optical Gimbal | Recon drone | Free look, four zoom levels and improved reception |
+| Recon Boost | Recon drone | Wider scan cone and longer range |
+| Container Marker | Recon drone | Container markers |
+| Alert Radar | Recon drone | Proximity warnings |
+| Signal I | Either hull | Adds 32 blocks |
+| Signal II | Signal I | Adds another 32 blocks |
+| Speed | Either hull | At least 20% higher cruise speed |
+| Follow | Either hull | Follows the owner |
+
+Left click boards in the loadout screen to toggle them. Right click to remove them. Remove Signal II before Signal I.
 
 ## Batteries
 
@@ -76,14 +79,13 @@ Drone propeller                    Recon drone
  . I .                              P . P
 ```
 
-### Customization and attack modules
+### Separate airframes and optical gimbal
 
-```text
-Customization module               Attack module
- . I .     I = iron ingot           . G .     G = gunpowder
- R A R     R = redstone             I T I     I = iron ingot
- . I .     A = amethyst shard       . G .     T = tnt
-```
+Both drone recipes use four propellers in the corners and a chassis in the center. The attack drone recipe adds a redstone block in the top middle slot. The optical gimbal uses a spyglass in the center, iron ingots above and below, and redstone dust on both sides.
+
+Attack drones use airburst by default. The workbench accepts one replacement at a time. Turning it off or removing it restores airburst. In the crafting grid, place amethyst shards above and below the center and redstone dust on the left and right. Use obsidian in the center for High Explosive or white wool for Smoke.
+
+Each retired loose attack or customization board can be crafted into one chassis.
 
 ### Recon, container, and radar boards
 
@@ -147,7 +149,6 @@ Graphite battery
 
 ### Recon Boost Module
 - Increases scan cone and range
-- Enables higher-value reconnaissance modules
 
 ### Container Marker Module
 - Marks nearby containers such as chests, barrels, shulkers, hoppers, and ender chests
@@ -160,10 +161,6 @@ Graphite battery
 ### Signal Modules
 - Extend the drone's leash beyond the base 64-block range
 - Useful for scouting farther away without losing the link
-
-### Attack Module
-- Allows a charge attack from the drone cockpit
-- Adds a one-way explosive run with server-side validation
 
 ### Batteries
 - Required for the drone to be usable

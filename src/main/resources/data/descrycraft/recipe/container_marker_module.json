@@ -7,15 +7,9 @@
     " A "
   ],
   "key": {
-    "G": {
-      "item": "minecraft:glowstone_dust"
-    },
-    "C": {
-      "item": "minecraft:chest"
-    },
-    "A": {
-      "item": "minecraft:amethyst_shard"
-    }
+    "G": "minecraft:glowstone_dust",
+    "C": "minecraft:chest",
+    "A": "minecraft:amethyst_shard"
   },
   "result": {
     "id": "descrycraft:container_marker_module",

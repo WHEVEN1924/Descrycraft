@@ -84,7 +84,7 @@ public final class DroneRig {
         // The airframe is drawn with -pitch about X (see DroneRenderer), so cancelling it is the
         // same rotation with the sign flipped. Both rotations are about X, so they add directly.
         float pitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
-        float tilt = Mth.clamp(pitch, -GIMBAL_LIMIT, GIMBAL_LIMIT);
+        float tilt = Mth.clamp(pitch + entity.flightPitch(partialTick), -GIMBAL_LIMIT, GIMBAL_LIMIT);
         parts.put(GIMBAL, about(GIMBAL_PIVOT, Axis.XP.rotationDegrees(tilt)));
 
         return parts.build();

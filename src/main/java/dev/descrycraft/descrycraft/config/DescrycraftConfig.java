@@ -111,9 +111,6 @@ public final class DescrycraftConfig {
         public final ModConfigSpec.DoubleValue chargeCone;
         public final ModConfigSpec.DoubleValue chargeConeSlack;
         public final ModConfigSpec.IntValue chargeCooldownTicks;
-        public final ModConfigSpec.DoubleValue chargeExplosionRadius;
-        public final ModConfigSpec.DoubleValue chargeCraterRadius;
-        public final ModConfigSpec.DoubleValue chargeDamage;
         public final ModConfigSpec.DoubleValue chargeEchoChase;
         public final ModConfigSpec.IntValue chargeStaticTicks;
 
@@ -132,8 +129,8 @@ public final class DescrycraftConfig {
                     .comment("每多少格增加一档信号劣化；链路距离与起始距离之间按此分档")
                     .defineInRange("staticStep", 4.0D, 0.1D, 64.0D);
             flightSpeed = builder
-                    .comment("操控时的最高速度（格/刻）。0.24 约等于每刻 4.8 m/s")
-                    .defineInRange("flightSpeed", 0.24D, 0.01D, 4.0D);
+                    .comment("基础巡航速度（格/刻），最低 0.45，默认每秒 9 格")
+                    .defineInRange("flightSpeed", 0.45D, 0.45D, 4.0D);
             interactRange = builder
                     .comment("从驾驶舱右键开门时的触及距离（格）")
                     .defineInRange("interactRange", 5.0D, 1.0D, 32.0D);
@@ -163,13 +160,7 @@ public final class DescrycraftConfig {
                             + "所以两级都装是 linkRange + 64")
                     .defineInRange("signalRange", 32.0D, 0.0D, 256.0D);
             moduleSpeedMultiplier = builder
-                    .comment("速度解限模块把巡航上限提到玩家疾跑速度的多少倍。"
-                            + "原版疾跑约 5.612 格/秒，1.5 倍即 8.418 格/秒（约 0.42 格/刻）。"
-                            + "注意这是绝对目标而不是 flightSpeed 的倍数："
-                            + "调 flightSpeed 不会带动它。"
-                            + "上限卡在 2.0 是有原因的：滚筒冲刺会把上限再乘 1.15~3.0，"
-                            + "而服务端按 maxStep（默认 1.8 格/包）逐包校验，"
-                            + "倍率再高就会出现合法位移被服务端整包丢弃、无人机一卡一卡的情况")
+                    .comment("速度模块取玩家疾跑倍率与基础巡航的 1.2 倍中较高的值")
                     .defineInRange("speedMultiplier", 1.5D, 1.0D, 2.0D);
             moduleReconBoost = builder
                     .comment("侦查加强模块把扫描半径与扫描锥角同时放大的倍率。"
@@ -314,13 +305,10 @@ public final class DescrycraftConfig {
                     .comment("相对玩家的高度（格）。天花板低时会自动压低，见 clearance")
                     .defineInRange("height", 4.0D, 1.0D, 24.0D);
             followGain = builder
-                    .comment("速度控制器的增益：离目标点每远一格，速度加多少（格/刻/格）。"
-                            + "这条曲线是跟随能不能跟上的关键 —— 恒定速度不行，"
-                            + "因为无人机的手动飞行上限 0.24 比玩家疾跑的 0.28 还慢")
+                    .comment("离跟随目标越远，追赶速度越高（格/刻/格）")
                     .defineInRange("gain", 0.08D, 0.01D, 1.0D);
             followMaxSpeed = builder
-                    .comment("跟随的最高速度（格/刻）。必须高于 flightSpeed(0.24)，否则跟不上"
-                            + "疾跑的玩家；0.55 约合 11 m/s，能追上疾跑，但远低于冲刺的 1.45")
+                    .comment("自动跟随的最高速度（格/刻），独立于手动巡航")
                     .defineInRange("maxSpeed", 0.55D, 0.05D, 4.0D);
             followAccel = builder
                     .comment("速度每刻朝目标值收敛的比例，0~1。这是「跟随手感」的主要旋钮："
@@ -396,15 +384,6 @@ public final class DescrycraftConfig {
             chargeCooldownTicks = builder
                     .comment("两次冲刺之间的冷却刻数")
                     .defineInRange("cooldownTicks", 40, 0, 1200);
-            chargeExplosionRadius = builder
-                    .comment("爆炸半径（格）")
-                    .defineInRange("explosionRadius", 3.0D, 0.0D, 16.0D);
-            chargeCraterRadius = builder
-                    .comment("实际破坏方块的范围（格），比爆炸半径小则以留坑")
-                    .defineInRange("craterRadius", 2.0D, 0.0D, 16.0D);
-            chargeDamage = builder
-                    .comment("爆炸对范围内每个实体的固定伤害，不随距离衰减")
-                    .defineInRange("damage", 125.0D, 0.0D, 10000.0D);
             chargeEchoChase = builder
                     .comment("冲刺时客户端追赶服务端位置的每刻比例，0~1")
                     .defineInRange("echoChase", 0.9D, 0.05D, 1.0D);
@@ -418,6 +397,10 @@ public final class DescrycraftConfig {
     /** 客户端手感与画面，只影响本机。 */
     public static final class Client {
 
+        public final ModConfigSpec.BooleanValue legacyFlight;
+        public final ModConfigSpec.BooleanValue comfortMode;
+        public final ModConfigSpec.DoubleValue motionStrength;
+        public final ModConfigSpec.DoubleValue interference;
         public final ModConfigSpec.DoubleValue flightAcceleration;
         public final ModConfigSpec.DoubleValue flightDeceleration;
         public final ModConfigSpec.DoubleValue flightBankSpeedLoss;
@@ -473,6 +456,10 @@ public final class DescrycraftConfig {
 
         Client(ModConfigSpec.Builder builder) {
             builder.comment("飞行手感").push("flight");
+            legacyFlight = builder.comment("旧版飞行操控").define("legacyFlight", false);
+            comfortMode = builder.comment("舒适模式").define("comfortMode", false);
+            motionStrength = builder.comment("飞行镜头动感").defineInRange("motionStrength", 1.0D, 0.0D, 1.0D);
+            interference = builder.comment("图传干扰强度").defineInRange("interference", 1.0D, 0.0D, 1.0D);
             flightAcceleration = builder
                     .comment("按住方向键时的加速度（格/刻²）。越大起步越快")
                     .defineInRange("acceleration", 0.030D, 0.0D, 2.0D);
